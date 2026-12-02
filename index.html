@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- 一笔成汁 v2 · 一笔成技 × 切水果 · 楷行草 · 对症下刀 · 一笔破阵 · packed 2026-12-01T17:02:21.433Z · original work © 2026 晓烨 · modules: fruit/sprites.js, vfx/stroke.js, vfx/elements.js, vfx/index.js, stroke.js, catalog.js, fruit/skill.js, fruit/waves.js, fruit/tiers.js, fruit/game.js, dsp.js, fruit/sound.js, share.js, fruit/card.js, fruit/stages.js, fruit/title-glyphs.js, fruit/title-art.js, fruit/cover-art.js, fruit/main.js -->
+<!-- 一笔成汁 v3 · 正式版 · 画龙点睛 · 五体书阶 · © 2026 晓烨 · modules: fruit/sprites.js, vfx/stroke.js, vfx/elements.js, vfx/index.js, stroke.js, catalog.js, fruit/skill.js, fruit/waves.js, fruit/tiers.js, fruit/shop.js, fruit/beasts.js, fruit/game.js, dsp.js, fruit/sound.js, share.js, fruit/card.js, fruit/stages.js, fruit/title-glyphs.js, fruit/title-art.js, fruit/cover-art.js, fruit/main.js -->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0a12" />
-  <title>一笔成汁 v2 · 一笔成技 × 切水果</title>
-  <meta name="description" content="一笔成汁 v2：按住描线、松手成技的切水果。楷·行·草三档难度，对症下刀，一笔破阵十二关。一笔成技像素技能引擎驱动，原创作品，晓烨。" />
+  <title>一笔成汁 v3 · 画龙点睛</title>
+  <meta name="description" content="一笔成汁 v3。按住描线，抬笔切果。五体书阶、画龙点睛、果铺兑换、一笔破阵十五阵。© 2026 晓烨。" />
   <link rel="icon" href="data:," />
   <style>
 /* 一笔成汁 — ink night + vermilion seal + pixel juice. --u = one game pixel. */
@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; }
 
 .app { position: fixed; inset: 0; display: grid; place-items: center; }
 .stage {
-  position: relative; overflow: hidden; touch-action: none;
+  position: relative; overflow: hidden;
   width: calc(var(--u) * 144); height: calc(var(--u) * 256);
   box-shadow: 0 0 0 1px rgba(255, 240, 220, 0.06), 0 30px 80px rgba(0, 0, 0, 0.6);
 }
@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; }
 .hud-time.urgent { color: #ff7a7a; }
 .hud-time.finale { color: #ffb3d9; }
 .hud-label { display: block; font-size: calc(var(--u) * 3.6); color: #e8dff2; font-weight: 800; white-space: nowrap; }
-.hearts { display: block; margin-top: calc(var(--u) * 0.6); font-size: calc(var(--u) * 5); letter-spacing: 0.06em; color: #ff4f6a; line-height: 1; text-shadow: 0 1px 0 #000; }
+.hearts, .hud-score .hearts { display: block; margin-top: calc(var(--u) * 0.6); font-size: calc(var(--u) * 5); letter-spacing: 0.06em; color: #ff4f6a; line-height: 1; text-shadow: 0 1px 0 #000; }
 .hearts i { font-style: normal; }
 .hearts i.off { color: rgba(255, 255, 255, 0.16); }
 .hearts i.half { color: transparent; background: linear-gradient(90deg, #ff4f6a 50%, rgba(255, 255, 255, 0.16) 50%); -webkit-background-clip: text; background-clip: text; }
@@ -186,13 +186,13 @@ button { font: inherit; color: inherit; }
 .logo { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.6); }
 .logo-art { display: block; width: calc(var(--u) * var(--tw, 108)); height: calc(var(--u) * var(--th, 37)); image-rendering: pixelated; image-rendering: crisp-edges; }
 .logo-sub { margin: 0; font-size: calc(var(--u) * 4); color: var(--muted); font-weight: 800; letter-spacing: 0.08em; }
-.logo-sub .v2 { display: inline-block; margin-left: 0.3em; padding: 0 calc(var(--u) * 1.2); border-radius: calc(var(--u) * 0.8); background: var(--seal); color: #fff4e6; transform: rotate(-6deg); font-weight: 900; }
+.logo-sub .version { display: inline-block; margin-left: 0.3em; padding: 0 calc(var(--u) * 1.2); border-radius: calc(var(--u) * 0.8); background: var(--seal); color: #fff4e6; transform: rotate(-6deg); font-weight: 900; }
 .tagline { margin: 0; font-size: calc(var(--u) * 3.9); line-height: 1.5; color: #e8dff2; font-weight: 700; }
 .daily { font-size: calc(var(--u) * 4.2); color: var(--gold); font-weight: 800; }
 .daily small { display: block; color: var(--muted); font-weight: 600; margin-top: calc(var(--u) * 0.4); font-size: 0.9em; }
 
-/* 书体三档: three seals */
-.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 2); width: 100%; }
+/* 五体书阶 */
+.tiers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 1.4); width: 100%; }
 .tier {
   display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.4); cursor: pointer;
   padding: calc(var(--u) * 1.6) 0 calc(var(--u) * 1.4); border-radius: calc(var(--u) * 2.4);
@@ -245,6 +245,72 @@ button { font: inherit; color: inherit; }
 }
 .dex i.on { border-style: solid; color: #111; font-weight: 800; background: linear-gradient(90deg, var(--c1), var(--c2)); border-color: transparent; }
 .dex i.cn.on { background: linear-gradient(90deg, #ffd166, #ff9a6a); }
+.tier { position: relative; }
+.tier.cleared::after {
+  content: '通'; position: absolute; right: 2%; top: 2%; padding: 0 0.16em; border: 1px solid;
+  font: 800 calc(var(--u) * 3.2)/1.1 serif; color: #ffe09a; background: #653827; transform: rotate(9deg);
+}
+.tier[data-tier='ku'].on i, .tier-chip.ku, .tier-seal.ku { color: #fff4d9; background: #685640; box-shadow: inset 0 0 0 1px #cbb896; }
+.tier[data-tier='shen'].on i, .tier-chip.shen, .tier-seal.shen { color: var(--gold); background: #35223a; box-shadow: inset 0 0 0 1px var(--gold); }
+.title-actions { width: 100%; display: grid; grid-template-columns: 1.2fr 1fr; gap: calc(var(--u) * 2); }
+.title-actions .btn { min-width: 0; padding: calc(var(--u) * 1.6); flex-direction: column; gap: 0; }
+.btn.shopbtn { color: #ffe4a0; background: #332416; border-color: #88633c; }
+.shopbtn small { font-size: calc(var(--u) * 3.6); }
+.dex .beast-entry { display: inline-flex; align-items: center; padding-left: 0; border-style: solid; color: #ffdf9d; }
+.beast-entry img { width: calc(var(--u) * 7.5); image-rendering: pixelated; }
+.edition-tag {
+  position: absolute; z-index: 10; bottom: 0; right: 0; pointer-events: none; letter-spacing: 0.07em;
+  background: #ffda75; color: #30180b; border-radius: 0.45em 0 0 0; padding: 0.13em 0.65em;
+  font-size: max(9px, calc(var(--u) * 3)); font-weight: 900;
+}
+.edition-tag:not([hidden]) ~ .inkbar { bottom: calc(var(--u) * 6.5); }
+.rites { position: absolute; bottom: calc(var(--u) * 9); inset-inline: 0; display: flex; justify-content: space-between; align-items: flex-end; }
+.pouch { display: flex; gap: calc(var(--u) * 1.3); }
+.eye, .charm { pointer-events: auto; cursor: pointer; color: #ffe8a8; font-weight: 800; touch-action: manipulation; }
+.eye {
+  --charge: 0%; display: grid; place-content: center; justify-items: center; gap: 0.15em; padding: 0;
+  width: calc(var(--u) * 16); height: calc(var(--u) * 16); border: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, #30211c 84%, transparent 87%), conic-gradient(#ffcf6a var(--charge), #655657 0);
+}
+.eye b { font: 900 calc(var(--u) * 6.4)/1 serif; text-align: center; }
+.eye small { font-size: calc(var(--u) * 3.1); line-height: 1; }
+.eye.ready { box-shadow: 0 0 calc(var(--u) * 4) #ffb64e8a; color: #fff2be; }
+.eye:disabled, .charm:disabled { cursor: default; }
+.charm { border: 1px solid #efab76; border-radius: 0.35em; padding: 0.8em 0.5em; background: #52291e; font-size: calc(var(--u) * 3.7); }
+.charm.ice { background: #19354c; color: #b9f5ff; border-color: #72bdda; }
+.charm.tiger { background: #45351f; }
+.charm:disabled { opacity: 0.55; }
+.inkbar:has(.rites:not([hidden])) ~ .hint { bottom: calc(var(--u) * 33); }
+.banner.beast-banner b { font-size: calc(var(--u) * 9.2); color: #ffdf85; }
+.screen, .modal { touch-action: pan-y; }
+.shop { align-items: stretch; justify-content: flex-start; text-align: left; background: #17101bfa; }
+.shop-head { display: flex; justify-content: space-between; align-items: center; }
+.shop-head h2 { margin: 0; font: 900 calc(var(--u) * 11)/1.2 serif; }
+.shop-head p, .shelf-note { margin: 0; font-size: calc(var(--u) * 3.7); color: #c8b9c7; }
+.wallet { color: #f5d48d; font-size: calc(var(--u) * 4); }
+.wallet b { display: block; font-size: calc(var(--u) * 7.5); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.shop-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 1.5); }
+.shop-tabs button, .ware-actions button {
+  cursor: pointer; border: 1px solid #63504c; border-radius: 0.45em; padding: 0.55em 0.7em; background: #2b2029; color: #f3e4c9; font-weight: 800;
+}
+.shop-tabs button { font-size: calc(var(--u) * 5.2); }
+.shop-tabs [aria-pressed=true] { background: #584029; border-color: #e8b768; color: #ffdd92; }
+.wares { display: grid; gap: calc(var(--u) * 2); }
+.ware { display: flex; gap: calc(var(--u) * 3); padding: calc(var(--u) * 3); border: 1px solid #4e3c42; border-radius: calc(var(--u) * 2); background: #251c27; }
+.ware.equipped { border-color: #ae8656; }
+.ware-icon { flex: none; display: grid; place-items: center; width: calc(var(--u) * 15); height: calc(var(--u) * 15); border: 1px solid #835e46; background: #352726; color: #ffd48f; font: 800 calc(var(--u) * 8)/1 serif; }
+.ware-icon img { width: 100%; image-rendering: pixelated; }
+.ware-info { flex: 1; }
+.ware h3 { margin: 0; font-size: calc(var(--u) * 5.3); }
+.ware h3 small { margin-left: 0.35em; color: #e8c48a; font-size: 0.66em; }
+.ware p { margin: 0.3em 0; font-size: calc(var(--u) * 3.9); line-height: 1.45; }
+.ware .cost { color: #c3adba; }
+.ware-actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 1.5); font-size: calc(var(--u) * 3.8); }
+.ware-actions [data-buy]:enabled { background: #774027; border-color: #d9945a; }
+.ware-actions button:disabled { cursor: default; color: #ab9aa0; background: transparent; }
+.payout { margin: 0; font-size: calc(var(--u) * 4); color: #d7c6a7; }
+.payout b { color: var(--gold); }
+.payout small { display: block; margin-top: 0.25em; }
 .foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.5); font-size: calc(var(--u) * 3.3); color: #6f6680; }
 
 /* 一笔破阵: stage select */
@@ -356,6 +422,7 @@ button { font: inherit; color: inherit; }
 .modal-box textarea { width: 100%; height: calc(var(--u) * 30); font-size: calc(var(--u) * 3); background: #14111c; color: #cfc6dc; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: calc(var(--u) * 2); user-select: text; -webkit-user-select: text; }
 .modal-actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); justify-content: center; }
 .toast {
+  pointer-events: none;
   position: absolute; left: 50%; bottom: calc(var(--u) * 12); transform: translateX(-50%); z-index: 6; white-space: nowrap;
   padding: calc(var(--u) * 1.8) calc(var(--u) * 4); border-radius: 99px; background: rgba(255, 247, 230, 0.95); color: #22121a; font-weight: 800; font-size: calc(var(--u) * 4);
   animation: rise-in 0.2s ease-out;
@@ -386,6 +453,7 @@ button { font: inherit; color: inherit; }
       <canvas class="game" id="game" data-testid="game" aria-label="游戏画面"></canvas>
       <div class="fx" id="fx" aria-hidden="true"></div>
       <div class="pen-count" id="pen-count" hidden>×0</div>
+      <span class="edition-tag" id="test-badge" hidden>测试版·全解锁</span>
 
       <header class="hud" id="hud" hidden>
         <div class="hud-score">
@@ -408,6 +476,12 @@ button { font: inherit; color: inherit; }
         <span class="ink-label">墨</span>
         <i class="ink-track"><i id="ink-fill"></i></i>
         <b id="ink-num">100</b>
+        <div class="rites" id="rites">
+          <div class="pouch" id="hud-charms"></div>
+          <button class="eye" id="btn-dianjing" data-testid="btn-dianjing" type="button" aria-label="点睛" disabled>
+            <b>睛</b><small id="qi-value">0/60</small>
+          </button>
+        </div>
       </footer>
       <div class="hint" id="hint" hidden></div>
 
@@ -415,18 +489,23 @@ button { font: inherit; color: inherit; }
       <section class="screen title" id="screen-title" data-testid="screen-title">
         <div class="logo">
           <canvas id="logo" class="logo-art" width="120" height="40" aria-label="一笔成汁"></canvas>
-          <p class="logo-sub">一笔成技 · 切水果 <b class="v2">v2</b></p>
+          <p class="logo-sub">一笔成技 · 画龙点睛 <b class="version">v3</b></p>
         </div>
-        <p class="tagline">按住，世界变慢——描一条线；松手，刀光沿笔迹斩出</p>
+        <p class="tagline">按住描线，抬笔切果。攒满神气，一笔化神兽。</p>
         <div class="daily" id="daily">今日果阵</div>
         <div class="tiers" id="tiers" role="radiogroup" aria-label="难度（书体）" data-testid="tiers">
           <button class="tier" type="button" role="radio" data-tier="kai" data-testid="tier-kai"><i>楷</i><b>闲切</b><small>解压</small><em></em></button>
           <button class="tier" type="button" role="radio" data-tier="xing" data-testid="tier-xing"><i>行</i><b>快刀</b><small>标准</small><em></em></button>
           <button class="tier" type="button" role="radio" data-tier="cao" data-testid="tier-cao"><i>草</i><b>狂草</b><small>挑战</small><em></em></button>
+          <button class="tier" type="button" role="radio" data-tier="ku" data-testid="tier-ku"><i>枯</i><b>飞白</b><small>硬核</small><em></em></button>
+          <button class="tier" type="button" role="radio" data-tier="shen" data-testid="tier-shen"><i>神</i><b>神品</b><small>极难</small><em></em></button>
         </div>
         <p class="tier-blurb" id="tier-blurb"></p>
         <button class="btn primary" id="btn-start" type="button" data-testid="btn-start">开始切 ▶</button>
-        <button class="btn stagebtn" id="btn-stages" type="button" data-testid="btn-stages"><span>一笔破阵</span><small id="stages-progress">12 阵</small></button>
+        <div class="title-actions">
+          <button class="btn stagebtn" id="btn-stages" type="button" data-testid="btn-stages"><span>一笔破阵</span><small id="stages-progress">15 阵</small></button>
+          <button class="btn shopbtn" id="btn-shop" type="button" data-testid="btn-shop"><span>果铺</span><small id="title-juice"></small></button>
+        </div>
         <div class="links">
           <button class="btn link" id="btn-moves" type="button" data-testid="btn-moves">招式表</button>
           <button class="btn link" id="btn-random" type="button">随机果阵</button>
@@ -436,12 +515,22 @@ button { font: inherit; color: inherit; }
         <footer class="foot"><span>原创 · 晓烨 作品 · © 2026 晓烨</span></footer>
       </section>
 
+      <section class="screen shop" id="screen-shop" hidden data-testid="screen-shop">
+        <header class="shop-head"><div><h2>果铺</h2><p id="shop-loadout"></p></div>
+          <div class="wallet">余汁 <b id="juice" data-testid="juice">0</b></div>
+        </header>
+        <div class="shop-tabs" id="shop-tabs" role="group" aria-label="货架"></div>
+        <p class="shelf-note" id="shelf-note"></p>
+        <div class="wares" id="wares"></div>
+        <button class="btn link" id="btn-shop-back" type="button">回到首页</button>
+      </section>
+
       <!-- 一笔破阵：选阵 -->
       <section class="screen stages" id="screen-stages" hidden data-testid="screen-stages">
         <header class="stages-head">
           <h2>一笔破阵</h2>
           <p>每阵只有<b>一笔</b>，墨有限。整阵切光 = 破阵；墨用得越省，星越多。</p>
-          <p class="stars-total" id="stars-total">★ 0 / 36</p>
+          <p class="stars-total" id="stars-total">★ 0 / 45</p>
         </header>
         <div class="chapters" id="chapters"></div>
         <button class="btn link" id="btn-stages-back" type="button">回到首页</button>
@@ -483,6 +572,7 @@ button { font: inherit; color: inherit; }
           </div>
         </div>
         <dl class="r-stats" id="r-stats"></dl>
+        <p class="payout" id="r-juice"></p>
         <p class="r-new" id="r-new" hidden></p>
         <div class="r-actions">
           <button class="btn primary" id="btn-again" type="button" data-testid="btn-again">再来一局</button>
@@ -508,19 +598,21 @@ button { font: inherit; color: inherit; }
           </dl>
           <h3>对症下刀</h3>
           <dl class="counter-list" id="counter-list"></dl>
-          <h3>书体三档</h3>
+          <h3>画龙点睛</h3>
+          <p class="moves-note">神气满 60，点「睛」或按空格，下一笔沿笔迹召兽。钉火龙果召火龙，钉蓝莓召冰龙，两种一起钉出双龙，其余召猛虎。果铺的符可指定神兽。</p>
+          <h3>五体书阶</h3>
           <table class="tier-table">
-            <thead><tr><th></th><th>楷 闲切</th><th>行 快刀</th><th>草 狂草</th></tr></thead>
+            <thead><tr><th></th><th>楷</th><th>行</th><th>草</th><th>枯</th><th>神</th></tr></thead>
             <tbody>
-              <tr><th>子弹时间</th><td>0.18×</td><td>0.28×</td><td>0.40×</td></tr>
-              <tr><th>墨</th><td>120</td><td>100</td><td>90·耗得快</td></tr>
-              <tr><th>扎心</th><td>只作废</td><td>−100 断连</td><td>−1♥ 断连</td></tr>
-              <tr><th>漏果</th><td>不罚</td><td>连斩减半</td><td>−½♥ 断连</td></tr>
-              <tr><th>题量</th><td>少</td><td>中</td><td>多·连藤会转</td></tr>
-              <tr><th>果雨</th><td>20 秒</td><td>15 秒</td><td>10 秒</td></tr>
+              <tr><th>慢时</th><td>0.18×</td><td>0.28×</td><td>0.40×</td><td>0.42×</td><td>0.55×</td></tr>
+              <tr><th>墨量</th><td>120</td><td>100</td><td>90</td><td>100</td><td>85</td></tr>
+              <tr><th>扎心</th><td>作废</td><td>−100</td><td>−1♥</td><td>−1♥</td><td>−1♥</td></tr>
+              <tr><th>漏果</th><td>免罚</td><td>半连</td><td>−½♥</td><td>−½♥</td><td>−½♥</td></tr>
+              <tr><th>答错</th><td colspan="3">再来一刀</td><td>−12墨</td><td>−½♥</td></tr>
+              <tr><th>果雨</th><td>20秒</td><td>15秒</td><td>10秒</td><td>6秒</td><td>3秒</td></tr>
             </tbody>
           </table>
-          <p class="moves-note">三档的出阵时间、果子数量、飞行速度都一样；难度只来自题量、作答时间和答错的代价。</p>
+          <p class="moves-note">枯书靠切果和对症回墨，见底才慢慢研墨。神品只有两颗心，靠对症和仙桃攒神气。冰封椰子要火和重击，冰封葡萄要火和圈。</p>
           <button class="btn primary" id="btn-moves-close" type="button">知道了</button>
         </div>
       </section>
@@ -958,6 +1050,34 @@ function pricklyFace(dx, dy, x, y) {
   return d < 0.3 ? '#fff0b8' : '#ffc94a';
 }
 
+// v3 仙桃 · 险中求: a pink-white peach with a red blush, a crease and a leaf
+function peachWhole(dx, dy, x, y) {
+  // leaf and stem on top, leaning right
+  const lx = dx - 3.2, ly = dy + 8.6;
+  const [ru, rv] = rot(lx, ly, -0.55);
+  if ((ru / 3.6) ** 2 + (rv / 1.6) ** 2 < 1) return rv < -0.2 ? '#9be05a' : '#3f8f2a';
+  if (Math.abs(dx - 0.4) < 0.7 && dy < -7.2 && dy > -9.6) return '#6a3a1a';
+  const u = dx / 8.4, v = (dy - 0.8) / 8.4;
+  // a slightly pointed top
+  const tipped = v < -0.55 ? u * (1 + (-0.55 - v) * 0.9) : u;
+  const lam = sphere(tipped, v);
+  if (lam < 0) return null;
+  // the crease, curving from the tip down the left side
+  const cx = -1.4 + Math.sin((dy + 8) * 0.16) * 1.6;
+  if (Math.abs(dx - cx) < 0.55 && dy < 4) return '#c23a52';
+  const blush = (dx * 0.55 - dy * 0.35) / 8.4 + hash(x, y, 50) * 0.18;
+  if (blush > 0.28) return tone(lam, ['#9a1a34', '#de3a54', '#ff6a74', '#ffc8bc']);
+  return tone(lam, ['#c25a6a', '#f0909a', '#ffc4c0', '#fff4ea']);
+}
+function peachFace(dx, dy, x, y) {
+  const d = Math.hypot(dx / 8, (dy - 0.6) / 8.2);
+  if (d > 1) return null;
+  if (d > 0.88) return '#f0909a';
+  if (d < 0.34) return hash(x, y, 51) < 0.25 ? '#6a2a10' : '#9a4a1a';
+  if (d < 0.46) return '#ff6a5a';
+  return hash(x, y, 52) < 0.1 ? '#ffd27a' : '#ffe6a8';
+}
+
 const FRUITS = {
   melon: { id: 'melon', name: '西瓜', r: 11.5, size: 30, element: null, points: 10, juice: ['#ff3b4a', '#ff8a92', '#b91c2b'], seed: '#1b1012', drops: 30, whole: melonWhole, face: melonFace, outline: '#0a2410' },
   dragon: { id: 'dragon', name: '火龙果', r: 9.2, size: 30, element: 'fire', points: 15, juice: ['#ff2e7e', '#ff86b8', '#a30c4c'], seed: '#1b0710', drops: 22, whole: dragonWhole, face: dragonFace, outline: '#3a0620' },
@@ -969,6 +1089,8 @@ const FRUITS = {
   grapes: { id: 'grapes', name: '葡萄串', r: 10.5, size: 30, element: null, points: 40, bunch: true, juice: ['#8a3fd6', '#c99cff', '#4d1a86'], seed: null, drops: 30, whole: grapesWhole, face: grapesFace, outline: '#12061f' },
   grape: { id: 'grape', name: '葡萄', r: 4.6, size: 14, element: null, points: 8, single: true, juice: ['#8a3fd6', '#c99cff', '#4d1a86'], seed: null, drops: 8, whole: grapeWhole, face: grapeFace, outline: '#12061f' },
   prickly: { id: 'prickly', name: '刺梨', r: 8.6, size: 32, element: null, points: 40, spiky: true, juice: ['#ffab2e', '#ffe08a', '#c25e08'], seed: '#6e3306', drops: 24, whole: pricklyPainter(2.8), face: pricklyFace, outline: '#3a1602' },
+  // v3 仙桃: fills 神气 and drops 汁; a temptation, never a 漏果
+  peach: { id: 'peach', name: '仙桃', r: 8.4, size: 26, element: null, points: 60, peach: true, juice: ['#ff9aa0', '#fff0e4', '#de3a54'], seed: '#9a4a1a', drops: 26, whole: peachWhole, face: peachFace, outline: '#4a0a18' },
   cactus: { id: 'cactus', name: '仙人掌', r: 8.4, size: 34, hazard: true, points: 0, juice: ['#52c475', '#e9e3c0', '#1d6b3a'], seed: '#ffffff', drops: 18, outline: '#06210f' },
   // 连藤: two cacti tied by a thorny vine (anchors use the cactus sprite)
   vine: { id: 'vine', name: '连藤', r: 8.4, size: 34, hazard: true, vine: true, points: 0, juice: ['#52c475', '#e9e3c0', '#1d6b3a'], seed: '#ffffff', drops: 14, outline: '#06210f' }
@@ -1084,15 +1206,34 @@ function drawVine(ctx, ax, ay, bx, by, warn = 0) {
 
 /* ----------------------------------------------------------- backdrop */
 
-function paintBackdrop() {
+// the night papers (纸): 夜宣 (v1/v2's sky), 洒金笺 (gold leaf on red paper), 雪夜 (snow and bamboo)
+const PAPERS = {
+  ye: {
+    sky: [[0, [11, 13, 30]], [0.55, [22, 17, 44]], [1, [36, 16, 42]]],
+    stars: ['#ffffff', '#aeb9ff', '#5d6494'], starGlow: 'rgba(190,200,255,0.55)', starCount: 70,
+    moon: ['#cbb98c', '#e8dcb6', '#f7efd6'], halo: 'rgba(247,239,214,0.10)',
+    far: '#1b1331', near: '#120c21', rim: '#21183a'
+  },
+  gold: {
+    sky: [[0, [52, 8, 16]], [0.55, [86, 16, 26]], [1, [44, 8, 20]]],
+    stars: ['#fff2a8', '#ffd25a', '#c8902a'], starGlow: 'rgba(255,214,110,0.5)', starCount: 0,
+    moon: ['#c8902a', '#f0c050', '#fff0a8'], halo: 'rgba(255,214,110,0.12)',
+    far: '#3a0a14', near: '#24060e', rim: '#8a5a1a', gold: true
+  },
+  snow: {
+    sky: [[0, [12, 20, 38]], [0.55, [26, 38, 62]], [1, [46, 58, 84]]],
+    stars: ['#ffffff', '#cfe2ff', '#7a8cb0'], starGlow: 'rgba(220,235,255,0.5)', starCount: 46,
+    moon: ['#b8c8dc', '#dfe8f4', '#ffffff'], halo: 'rgba(230,240,255,0.10)',
+    far: '#3a4866', near: '#c8d6ea', rim: '#ffffff', snow: true
+  }
+};
+
+function paintBackdrop(theme = 'ye') {
+  const P = PAPERS[theme] ?? PAPERS.ye;
   const M = 6; // margin for screen shake
   const c = makeCanvas(W + 2 * M, H + 2 * M);
   const ctx = c.getContext('2d');
-  const stops = [
-    [0, [11, 13, 30]],
-    [0.55, [22, 17, 44]],
-    [1, [36, 16, 42]]
-  ];
+  const stops = P.sky;
   const at = (t) => {
     for (let i = 1; i < stops.length; i++) {
       if (t <= stops[i][0]) {
@@ -1113,17 +1254,29 @@ function paintBackdrop() {
     }
   }
   // stars
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < P.starCount; i++) {
     const x = Math.floor(hash(i, 3, 21) * c.width), y = Math.floor(hash(i, 5, 22) * c.height * 0.62);
     const b = hash(i, 7, 23);
-    ctx.fillStyle = b > 0.85 ? '#ffffff' : b > 0.5 ? '#aeb9ff' : '#5d6494';
+    ctx.fillStyle = b > 0.85 ? P.stars[0] : b > 0.5 ? P.stars[1] : P.stars[2];
     ctx.fillRect(x, y, 1, 1);
     if (b > 0.95) {
-      ctx.fillStyle = 'rgba(190,200,255,0.55)';
+      ctx.fillStyle = P.starGlow;
       ctx.fillRect(x - 1, y, 1, 1);
       ctx.fillRect(x + 1, y, 1, 1);
       ctx.fillRect(x, y - 1, 1, 1);
       ctx.fillRect(x, y + 1, 1, 1);
+    }
+  }
+  // 洒金: flakes of gold leaf, some in little clusters
+  if (P.gold) {
+    for (let i = 0; i < 150; i++) {
+      const x = Math.floor(hash(i, 31, 61) * c.width), y = Math.floor(hash(i, 37, 62) * c.height);
+      const b = hash(i, 41, 63);
+      const size = b > 0.9 ? 3 : b > 0.6 ? 2 : 1;
+      for (let k = 0; k < size; k++) {
+        ctx.fillStyle = hash(i, k, 64) < 0.5 ? P.stars[1] : P.stars[k ? 2 : 0];
+        ctx.fillRect(x + (k % 2), y + (k > 1 ? 1 : 0), 1, 1);
+      }
     }
   }
   // a pixel crescent moon (a nod to 月牙斩)
@@ -1133,28 +1286,61 @@ function paintBackdrop() {
       const d = Math.hypot(x, y);
       const shade = Math.hypot(x + 5, y + 3);
       if (d <= 11.5 && shade > 10.5) {
-        ctx.fillStyle = shade < 12.2 ? '#cbb98c' : d > 10.6 ? '#e8dcb6' : '#f7efd6';
+        ctx.fillStyle = shade < 12.2 ? P.moon[0] : d > 10.6 ? P.moon[1] : P.moon[2];
         ctx.fillRect(mx + x, my + y, 1, 1);
       } else if (d > 13 && d < 17.5 && (x + y) % 2 === 0 && hash(x, y, 30) < 0.25) {
-        ctx.fillStyle = 'rgba(247,239,214,0.10)';
+        ctx.fillStyle = P.halo;
         ctx.fillRect(mx + x, my + y, 1, 1);
       }
+    }
+  }
+  // 雪夜: bamboo leaning in from both sides
+  if (P.snow) {
+    for (const [bx, lean, h0] of [[M + 4, 0.08, 40], [M + 12, -0.05, 70], [M + W - 8, -0.07, 54], [M + W - 17, 0.04, 96]]) {
+      for (let y = c.height - 20; y > h0; y--) {
+        const x = Math.round(bx + (c.height - y) * lean);
+        ctx.fillStyle = (c.height - y) % 19 === 0 ? '#0a1a14' : '#16302a';
+        ctx.fillRect(x, y, 2, 1);
+        if ((c.height - y) % 19 === 0 && hash(bx, y, 70) < 0.7) {
+          const side = hash(bx, y, 71) < 0.5 ? -1 : 1;
+          for (let k = 1; k < 7; k++) {
+            ctx.fillStyle = k < 5 ? '#1d3d34' : '#2a5244';
+            ctx.fillRect(x + side * (k + 1), y + Math.round(k * 0.45), 1, 1);
+            ctx.fillRect(x + side * (k + 1), y + Math.round(k * 0.45) + 1, 1, 1);
+          }
+          ctx.fillStyle = '#eef4ff';
+          ctx.fillRect(x + side * 2, y - 1, 2, 1);
+        }
+      }
+    }
+    for (let i = 0; i < 90; i++) {
+      const x = Math.floor(hash(i, 81, 72) * c.width), y = Math.floor(hash(i, 83, 73) * c.height);
+      ctx.fillStyle = hash(i, 85, 74) < 0.3 ? 'rgba(255,255,255,0.85)' : 'rgba(220,232,255,0.45)';
+      ctx.fillRect(x, y, 1, 1);
     }
   }
   // far and near hills
   for (let x = 0; x < c.width; x++) {
     const far = Math.round(c.height - 46 - 12 * Math.sin(x * 0.045 + 1) - 6 * Math.sin(x * 0.13 + 0.4));
-    ctx.fillStyle = '#1b1331';
+    ctx.fillStyle = P.far;
     ctx.fillRect(x, far, 1, c.height - far);
+    if (P.snow) {
+      ctx.fillStyle = '#dfe8f6';
+      ctx.fillRect(x, far, 1, 2 + Math.round(2 * hash(x, 5, 75)));
+    }
     const near = Math.round(c.height - 20 - 7 * Math.sin(x * 0.06 + 2.2) - 3 * Math.sin(x * 0.19));
-    ctx.fillStyle = '#120c21';
+    ctx.fillStyle = P.near;
     ctx.fillRect(x, near, 1, c.height - near);
-    if (hash(x, 2, 40) < 0.18) {
-      ctx.fillStyle = '#21183a';
+    if (P.snow) {
+      ctx.fillStyle = '#9fb2cf';
+      ctx.fillRect(x, near + 4 + Math.round(3 * hash(x, 6, 76)), 1, 1);
+    }
+    if (hash(x, 2, 40) < (P.gold ? 0.4 : 0.18)) {
+      ctx.fillStyle = P.rim;
       ctx.fillRect(x, near - 1, 1, 1);
     }
   }
-  return { canvas: c, margin: M };
+  return { canvas: c, margin: M, theme };
 }
 
 function paintVignette() {
@@ -2745,7 +2931,7 @@ const { rng, hashOf } = __req("stroke.js");
 
 const ROUND = 90; // world seconds
 const GRAVITY = 250;
-const SKELETON_END = 78.6; // formations are built up to here for every tier, then cut at the tier's finale
+const SKELETON_END = ROUND - 3; // extend the same skeleton through the last pre-rain formation in 神
 
 function daySeed(date = new Date()) {
   const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
@@ -2785,6 +2971,8 @@ const INTROS = [
 function buildSchedule(seed, tier) {
   const r = rng(seed);
   const q = rng((seed ^ tier.salt) >>> 0);
+  const peachRoll = rng((seed ^ tier.salt ^ 0x50454143) >>> 0);
+  let peachDue = false;
   const finaleAt = ROUND - tier.finale;
   const range = (a, b) => a + (b - a) * r();
   const fruit = () => {
@@ -3059,7 +3247,28 @@ function buildSchedule(seed, tier) {
         }
       }
     }
+    // Only the new tiers change v2's questions. Finish the whole overlay
+    // before choosing the fire source, so a second question cannot replace it.
+    if (tier.q.compound) {
+      const fruit = f.items.filter((it) => it.slot !== 'add' && !FRUITS[it.type].hazard);
+      const question = (it) => it.ice || !BASIC.has(it.type);
+      if (tier.id === 'shen' && !fruit.some(question)) qpick(fruit).type = qpick(['coconut', 'grapes']);
+      if (fruit.length >= 2 && q() < tier.q.compound) {
+        const shells = fruit.filter((it) => it.type === 'coconut' || it.type === 'grapes');
+        const target = qpick(shells.length ? shells : fruit.filter((it) => it.type !== 'prickly'));
+        if (target) {
+          if (BASIC.has(target.type)) target.type = qpick(['coconut', 'grapes']);
+          target.ice = true;
+        }
+      }
+      if (fruit.some((it) => it.ice) && !fruit.some((it) => it.type === 'dragon' && !it.ice)) {
+        const source = fruit.find((it) => !question(it)) ?? fruit.find((it) => !it.ice) ?? fruit[0];
+        source.type = 'dragon';
+        source.ice = false;
+      }
+    }
     // emit
+    const start = out.length;
     let first = true;
     for (const it of f.items) {
       if (it.slot === 'add') continue;
@@ -3068,6 +3277,20 @@ function buildSchedule(seed, tier) {
       first = false;
       if (it.launch) emitLaunch(out, it, hint);
       else emitApex(out, it, hint);
+    }
+    // A bonus peach borrows a trajectory already emitted. Neither v2 RNG
+    // advances. Wait for a suitable safe / spiky formation when one is due.
+    if (peachRoll() < tier.peach.rate) peachDue = true;
+    if (peachDue) {
+      const events = out.slice(start);
+      const hazards = events.filter((e) => FRUITS[e.type].hazard);
+      const anchors = tier.peach.risky ? hazards : events.some((e) => FRUITS[e.type].hazard || FRUITS[e.type].spiky) ? [] : events;
+      if (anchors.length) {
+        const a = anchors[Math.floor(peachRoll() * anchors.length)];
+        const dx = (a.x < W / 2 ? 1 : -1) * (tier.peach.risky ? 16 : 22);
+        out.push({ t: a.t, type: 'peach', x: a.x + dx, y: a.y - 5, vx: a.vx, vy: a.vy, g: a.g });
+        peachDue = false;
+      }
     }
   }
 
@@ -3140,15 +3363,26 @@ function buildStageSchedule(stage) {
 __mods["fruit/tiers.js"] = function (__exports, __def) {
 __def("TIERS", () => TIERS);
 __def("TIER_ORDER", () => TIER_ORDER);
+__def("QI_MAX", () => QI_MAX);
 __def("STAGE_TIER", () => STAGE_TIER);
 __def("COUNTERS", () => COUNTERS);
 __def("COUNTER_ORDER", () => COUNTER_ORDER);
-// src/fruit/tiers.js — 书体三档: 楷 · 行 · 草.
+// src/fruit/tiers.js — 五体书阶: 楷 · 行 · 草 · 枯 · 神.
 //
 // Difficulty = how many questions a formation asks × how much time you get to
-// answer (bullet time, stroke length, ink) × what a wrong answer costs. The
-// formation skeleton (when fruit flies, how many, how fast, gravity) is the
-// same in all three; a tier only decides what goes into it. 行 is v1's rules.
+// answer (bullet time, stroke length, ink) × what a wrong answer costs × where
+// your ink comes from. The formation skeleton (when fruit flies, how many, how
+// fast, gravity) is the same in all five; a tier only decides what goes into
+// it. 行 is v1's rules; 楷 · 行 · 草 are v2's tiers unchanged.
+//
+// v3 adds two tiers that turn the two dials v2 never touched:
+//   枯 · 飞白  where ink comes from — it does not come back by itself
+//   神 · 神品  what a wrong answer costs — a cracked shell costs half a heart
+// plus, per tier: how 神气 fills (画龙点睛), what you may bring in from the
+// 果铺 (loadout), and how much 汁 a round pays.
+
+const KINDS4 = ['shell', 'bunch', 'frost', 'prickly'];
+const INTRO5 = ['shell', 'bunch', 'frost', 'prickly', 'vine'];
 
 const TIERS = {
   kai: {
@@ -3156,23 +3390,29 @@ const TIERS = {
     glyph: '楷',
     name: '闲切',
     tag: '解压',
-    blurb: '子弹时间更深 · 不扣分 · 不断连斩 · 果雨 20 秒',
+    blurb: '子弹时间最深 · 不扣分 · 不断连斩 · 果雨 20 秒 · 神兽最多',
     slow: 0.18,
     maxStrokeMs: 5000,
     ink: { max: 120, perPx: 0.42, perSec: 5, regen: 42, cut: 5 },
     prick: { points: 0, resetCombo: false, heart: false, lockout: 0.4 },
     miss: 'none',
+    wrong: null,
     hearts: 0,
     regenAt: 0,
     finale: 20,
     bpm: 76,
     salt: 0x6b61,
     // question overlay: chance a formation gets one, the growth over the round, chance of a second
-    q: { teach: 0, base: 0.16, grow: 0.12, double: 0, kinds: ['shell', 'bunch', 'frost'] },
+    q: { teach: 0, base: 0.16, grow: 0.12, double: 0, kinds: ['shell', 'bunch', 'frost'], compound: 0 },
     intro: ['shell', 'bunch', 'frost'],
     cactus: 0.45,
     vine: null,
-    counterInk: 0
+    counterInk: 0,
+    qi: { cut: 1.6, counter: 8, chain: 6, peach: 30 },
+    peach: { rate: 0.05, risky: false },
+    loadout: { gear: 1, charms: 2 },
+    juice: 0.6,
+    firstClear: 60
   },
   xing: {
     id: 'xing',
@@ -3185,42 +3425,114 @@ const TIERS = {
     ink: { max: 100, perPx: 0.55, perSec: 8, regen: 34, cut: 4 },
     prick: { points: 100, resetCombo: true, heart: false, lockout: 0.6 },
     miss: 'half',
+    wrong: null,
     hearts: 0,
     regenAt: 0,
     finale: 15,
     bpm: 86,
     salt: 0x7869,
-    q: { teach: 0, base: 0.28, grow: 0.22, double: 0.12, kinds: ['shell', 'bunch', 'frost', 'prickly'] },
-    intro: ['shell', 'bunch', 'frost', 'prickly', 'vine'],
+    q: { teach: 0, base: 0.28, grow: 0.22, double: 0.12, kinds: KINDS4, compound: 0 },
+    intro: INTRO5,
     cactus: 1,
     vine: { from: 48, rate: 0.1, spin: 0 },
-    counterInk: 0
+    counterInk: 0,
+    qi: { cut: 1.2, counter: 7, chain: 6, peach: 30 },
+    peach: { rate: 0.06, risky: false },
+    loadout: { gear: 1, charms: 2 },
+    juice: 1,
+    firstClear: 120
   },
   cao: {
     id: 'cao',
     glyph: '草',
     name: '狂草',
     tag: '挑战',
-    blurb: '子弹时间更浅 · 三颗心：扎心 −1♥、漏果 −½♥ · 连藤会转',
+    blurb: '三颗心：扎心 −1♥、漏果 −½♥ · 连藤会转 · 一笔 5 连回心',
     slow: 0.4,
     maxStrokeMs: 3400,
     ink: { max: 90, perPx: 0.62, perSec: 11, regen: 28, cut: 4 },
     prick: { points: 0, resetCombo: true, heart: true, lockout: 0.7 },
     miss: 'heart',
     missCost: 0.5, // 漏果 is a slip of coverage: half a heart; 扎心 is a misjudgement: a whole one
+    wrong: null,
     hearts: 3,
     regenAt: 5,
     finale: 10,
     bpm: 100,
     salt: 0x6361,
-    q: { teach: 0.35, base: 0.48, grow: 0.3, double: 0.4, kinds: ['shell', 'bunch', 'frost', 'prickly'] },
-    intro: ['shell', 'bunch', 'frost', 'prickly', 'vine'],
+    q: { teach: 0.35, base: 0.48, grow: 0.3, double: 0.4, kinds: KINDS4, compound: 0 },
+    intro: INTRO5,
     cactus: 1.4,
     vine: { from: 26, rate: 0.3, spin: 0.6 },
-    counterInk: 15
+    counterInk: 15,
+    qi: { cut: 1, counter: 7, chain: 6, peach: 30 },
+    peach: { rate: 0.1, risky: true },
+    loadout: { gear: 1, charms: 2 },
+    juice: 1.4,
+    firstClear: 300
+  },
+  ku: {
+    id: 'ku',
+    glyph: '枯',
+    name: '飞白',
+    tag: '硬核',
+    blurb: '墨不自回！只有切中、答对才回墨 · 答错溅墨 −12 · 连环题 · 三颗心',
+    slow: 0.42,
+    maxStrokeMs: 3200,
+    // regen 0: lifting the pen gives nothing back; below `trickleBelow` the stone grinds `trickle`/s
+    ink: { max: 100, perPx: 0.6, perSec: 10, regen: 0, cut: 7, trickle: 6, trickleBelow: 14 },
+    prick: { points: 0, resetCombo: true, heart: true, lockout: 0.7 },
+    miss: 'heart',
+    missCost: 0.5,
+    wrong: { ink: 12 },
+    hearts: 3,
+    regenAt: 6,
+    finale: 6,
+    bpm: 94,
+    salt: 0x6b75,
+    q: { teach: 0.4, base: 0.55, grow: 0.3, double: 0.45, kinds: KINDS4, compound: 0.35 },
+    intro: INTRO5,
+    cactus: 1.5,
+    vine: { from: 26, rate: 0.35, spin: 0.7 },
+    counterInk: 25,
+    qi: { cut: 0.8, counter: 7, chain: 5, peach: 30 },
+    peach: { rate: 0.12, risky: true },
+    loadout: { gear: 1, charms: 1 },
+    juice: 2,
+    firstClear: 600
+  },
+  shen: {
+    id: 'shen',
+    glyph: '神',
+    name: '神品',
+    tag: '极难',
+    blurb: '意在笔先：子弹时间只剩 0.55× · 两颗心 · 答错也扣心 · 每阵必考 · 神气只靠答对 · 只许带一张符',
+    slow: 0.55,
+    maxStrokeMs: 2600,
+    ink: { max: 85, perPx: 0.66, perSec: 18, regen: 18, cut: 5 },
+    prick: { points: 0, resetCombo: true, heart: true, lockout: 0.8 },
+    miss: 'heart',
+    missCost: 0.5,
+    wrong: { heart: 0.5 },
+    hearts: 2,
+    regenAt: 7,
+    finale: 3,
+    bpm: 108,
+    salt: 0x7368,
+    q: { teach: 0.6, base: 0.9, grow: 0.1, double: 0.6, kinds: KINDS4, compound: 0.5 },
+    intro: INTRO5,
+    cactus: 1.7,
+    vine: { from: 20, rate: 0.45, spin: 1.0 },
+    counterInk: 20,
+    qi: { cut: 0, counter: 8, chain: 0, peach: 30 },
+    peach: { rate: 0.14, risky: true },
+    loadout: { gear: 0, charms: 1 },
+    juice: 3,
+    firstClear: 1200
   }
 };
-const TIER_ORDER = ['kai', 'xing', 'cao'];
+const TIER_ORDER = ['kai', 'xing', 'cao', 'ku', 'shen'];
+const QI_MAX = 60;
 
 /** 一笔破阵 plays by 行's clock, with one stroke and a fixed pot of ink. */
 const STAGE_TIER = {
@@ -3228,7 +3540,9 @@ const STAGE_TIER = {
   id: 'stage',
   ink: { max: 100, perPx: 0.55, perSec: 0, regen: 0, cut: 0 },
   maxStrokeMs: 6500,
-  finale: 0
+  finale: 0,
+  qi: { cut: 0, counter: 0, chain: 0, peach: 0 },
+  wrong: null
 };
 
 /** 对症图谱: the four answers. */
@@ -3239,6 +3553,1441 @@ const COUNTERS = {
   prickly: { key: 'prickly', label: '隔空', name: '隔空斩', fruit: '刺梨', how: '笔不碰它，用刀切：圈住 / 直刺对准 / 折线引雷', pts: 40 }
 };
 const COUNTER_ORDER = ['shell', 'frost', 'bunch', 'prickly'];
+
+};
+
+// ---- fruit/shop.js
+__mods["fruit/shop.js"] = function (__exports, __def) {
+__def("buy", () => buy);
+__def("equip", () => equip);
+__def("cleanEquip", () => cleanEquip);
+__def("loadoutFor", () => loadoutFor);
+__def("applyGear", () => applyGear);
+__def("juiceFor", () => juiceFor);
+__def("veteranGift", () => veteranGift);
+__def("ITEMS", () => ITEMS);
+__def("ITEM_BY_ID", () => ITEM_BY_ID);
+__def("SHELVES", () => SHELVES);
+__def("SKIN_SLOTS", () => SKIN_SLOTS);
+__def("POUCH", () => POUCH);
+__def("DEFAULT_EQUIP", () => DEFAULT_EQUIP);
+__def("WELCOME", () => WELCOME);
+__def("ownedCount", () => ownedCount);
+__def("isEquipped", () => isEquipped);
+__def("STAR_BOUNTY", () => STAR_BOUNTY);
+__def("PEN_SKINS", () => PEN_SKINS);
+__def("PAPER_THEME", () => PAPER_THEME);
+__def("BEAST_THEME", () => BEAST_THEME);
+// src/fruit/shop.js — 果铺 · 以汁兑换.
+//
+// The currency is 汁 (juice): the game is called 一笔成汁, so a round squeezes
+// juice and the stall takes juice. Everything has a fixed price — no random
+// draws, no timers, no real money.
+//
+//   符 charm   consumable. Tap it in a round: the next stroke becomes that 神兽.
+//   宝 gear    one at a time. Every one is a trade-off (it turns one v2 dial up
+//              and another one down), so the tier ladder can't be bought through.
+//   皮 skin    cosmetic only: the ink trail, the night paper, the beasts' colours.
+//
+// What a tier lets you bring in (loadout) lives in tiers.js; 神品 takes no 宝
+// and one 符 — the top tier only trusts your hand.
+
+const ITEMS = [
+  // 符 · 召神兽（消耗品）
+  { id: 'charm-fire', cat: 'charm', beast: 'fire', glyph: '火', name: '火龙符', price: 120, desc: '局里点它：下一笔化火龙，不看元素', cost: '用一次扣一张 · 每局每种最多一次' },
+  { id: 'charm-ice', cat: 'charm', beast: 'ice', glyph: '冰', name: '冰龙符', price: 120, desc: '局里点它：下一笔化冰龙，冻住全场', cost: '用一次扣一张 · 每局每种最多一次' },
+  { id: 'charm-tiger', cat: 'charm', beast: 'tiger', glyph: '虎', name: '虎符', price: 120, desc: '局里点它：下一笔化猛虎，虎啸驱刺', cost: '用一次扣一张 · 每局每种最多一次' },
+  // 宝 · 有得有失（装备一件）
+  { id: 'gear-goat', cat: 'gear', glyph: '羊', name: '羊毫', price: 360, desc: '墨上限 +30', cost: '按住耗墨 +30%' },
+  { id: 'gear-wolf', cat: 'gear', glyph: '狼', name: '狼毫', price: 360, desc: '钉果判定 +2 像素，更好钉', cost: '子弹时间浅 0.04' },
+  { id: 'gear-pearl', cat: 'gear', glyph: '珠', name: '聚气珠', price: 520, desc: '神气 +40%，神兽来得更快', cost: '墨上限 −15' },
+  { id: 'gear-mirror', cat: 'gear', glyph: '镜', name: '护心镜', price: 680, desc: '有心的档 +1 颗心', cost: '得分 −15%' },
+  // 皮 · 纯外观
+  { id: 'pen-qing', cat: 'skin', slot: 'pen', glyph: '青', name: '青锋', price: 0, base: true, desc: '默认笔锋：青光白芯' },
+  { id: 'pen-cinnabar', cat: 'skin', slot: 'pen', glyph: '朱', name: '朱砂', price: 180, desc: '画符用的朱砂红' },
+  { id: 'pen-gold', cat: 'skin', slot: 'pen', glyph: '金', name: '金泥', price: 260, desc: '泥金写经的金色笔迹' },
+  { id: 'pen-neon', cat: 'skin', slot: 'pen', glyph: '虹', name: '霓虹', price: 420, desc: '一笔七色，沿笔迹流转' },
+  { id: 'paper-ye', cat: 'skin', slot: 'paper', glyph: '夜', name: '夜宣', price: 0, base: true, desc: '默认：月牙、远山、星空' },
+  { id: 'paper-gold', cat: 'skin', slot: 'paper', glyph: '笺', name: '洒金笺', price: 380, desc: '朱红笺纸上洒满金箔' },
+  { id: 'paper-snow', cat: 'skin', slot: 'paper', glyph: '雪', name: '雪夜', price: 380, desc: '雪落远山，竹影横斜' },
+  { id: 'beast-ben', cat: 'skin', slot: 'beast', glyph: '本', name: '本色', price: 0, base: true, desc: '赤火龙 · 碧冰龙 · 斑斓虎' },
+  { id: 'beast-gold', cat: 'skin', slot: 'beast', glyph: '鳞', name: '金鳞', price: 600, desc: '金龙 · 银龙 · 白虎' },
+  { id: 'beast-ink', cat: 'skin', slot: 'beast', glyph: '墨', name: '水墨', price: 600, desc: '一笔水墨画出来的龙和虎' }
+];
+const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
+const SHELVES = [
+  { id: 'charm', name: '符', blurb: '一笔符 · 召神兽 · 用一次扣一张' },
+  { id: 'gear', name: '宝', blurb: '文房之宝 · 有得必有失 · 一次带一件' },
+  { id: 'skin', name: '皮', blurb: '笔锋 · 纸 · 兽皮 · 只换样子' }
+];
+const SKIN_SLOTS = { pen: '笔锋', paper: '纸', beast: '兽皮' };
+const POUCH = 2; // 锦囊 holds at most two 符 (a tier may let fewer in)
+
+const DEFAULT_EQUIP = { charms: [], gear: null, pen: 'pen-qing', paper: 'paper-ye', beast: 'beast-ben' };
+const WELCOME = 200; // 开张红包
+
+/* --------------------------------------------------------- the wallet */
+
+const ownedCount = (data, id) => {
+  const it = ITEM_BY_ID[id];
+  if (!it) return 0;
+  if (it.base) return 1;
+  return Math.max(0, Number(data.owned?.[id]) || 0);
+};
+
+/** Buy one. Returns { ok, reason?, item }. */
+function buy(data, id) {
+  const it = ITEM_BY_ID[id];
+  if (!it) return { ok: false, reason: '没有这件货' };
+  if (it.cat !== 'charm' && ownedCount(data, id) > 0) return { ok: false, reason: '已经有了', item: it };
+  if ((data.juice ?? 0) < it.price) return { ok: false, reason: `汁不够：还差 ${it.price - (data.juice ?? 0)}`, item: it };
+  data.juice -= it.price;
+  data.spent = (data.spent ?? 0) + it.price;
+  data.owned = data.owned ?? {};
+  data.owned[id] = (Number(data.owned[id]) || 0) + 1;
+  // the first 符 you buy goes straight into the pouch, the first 宝 is put on
+  const eq = data.equip;
+  if (it.cat === 'charm' && !eq.charms.includes(id) && eq.charms.length < POUCH) eq.charms.push(id);
+  if (it.cat === 'gear' && !eq.gear) eq.gear = id;
+  return { ok: true, item: it };
+}
+
+const isEquipped = (data, id) => {
+  const it = ITEM_BY_ID[id];
+  const eq = data.equip;
+  if (!it || !eq) return false;
+  if (it.cat === 'charm') return eq.charms.includes(id);
+  if (it.cat === 'gear') return eq.gear === id;
+  return eq[it.slot] === id;
+};
+
+/** Equip (or, for 符 and 宝, take off again). Returns { ok, on, reason? }. */
+function equip(data, id) {
+  const it = ITEM_BY_ID[id];
+  if (!it) return { ok: false, reason: '没有这件货' };
+  if (ownedCount(data, id) <= 0) return { ok: false, reason: '还没买' };
+  const eq = data.equip;
+  if (it.cat === 'charm') {
+    const at = eq.charms.indexOf(id);
+    if (at >= 0) {
+      eq.charms.splice(at, 1);
+      return { ok: true, on: false };
+    }
+    if (eq.charms.length >= POUCH) eq.charms.shift(); // the oldest slips out of the pouch
+    eq.charms.push(id);
+    return { ok: true, on: true };
+  }
+  if (it.cat === 'gear') {
+    eq.gear = eq.gear === id ? null : id;
+    return { ok: true, on: eq.gear === id };
+  }
+  eq[it.slot] = id;
+  return { ok: true, on: true };
+}
+
+/** Sanitize a loaded equip block (unknown ids, missing skins, duplicates). */
+function cleanEquip(data) {
+  const e = { ...DEFAULT_EQUIP, ...(data.equip && typeof data.equip === 'object' ? data.equip : {}) };
+  e.charms = [...new Set(Array.isArray(e.charms) ? e.charms : [])].filter((id) => ITEM_BY_ID[id]?.cat === 'charm').slice(0, POUCH);
+  if (e.gear && ITEM_BY_ID[e.gear]?.cat !== 'gear') e.gear = null;
+  for (const slot of Object.keys(SKIN_SLOTS)) {
+    const it = ITEM_BY_ID[e[slot]];
+    if (!it || it.slot !== slot || ownedCount(data, e[slot]) <= 0) e[slot] = DEFAULT_EQUIP[slot];
+  }
+  data.equip = e;
+  if (!data.owned || typeof data.owned !== 'object') data.owned = {};
+  return data;
+}
+
+/**
+ * What actually goes into a round at this tier: the equipped 宝 and 符 the
+ * player owns, cut down to the tier's loadout. `dropped` says what was left
+ * at home, so the round can tell the player.
+ */
+function loadoutFor(data, tier) {
+  const eq = data.equip;
+  const cap = tier.loadout ?? { gear: 1, charms: 2 };
+  const haveGear = eq.gear && ownedCount(data, eq.gear) > 0 ? eq.gear : null;
+  const gear = cap.gear > 0 ? haveGear : null;
+  const usable = eq.charms.filter((id) => ownedCount(data, id) > 0);
+  const charms = usable.slice(0, cap.charms);
+  return {
+    gear,
+    charms: charms.map((id) => ITEM_BY_ID[id].beast),
+    charmIds: charms,
+    skins: { pen: eq.pen, paper: eq.paper, beast: eq.beast },
+    dropped: { gear: !!haveGear && !gear, charms: usable.length - charms.length }
+  };
+}
+
+/** A tier with the chosen 宝 applied (every 宝 gives one thing and takes another). */
+function applyGear(tier, gearId) {
+  const t = { ...tier, ink: { ...tier.ink }, qiMult: 1, scoreMult: 1, pinPad: 0, gear: gearId ?? null };
+  switch (gearId) {
+    case 'gear-goat':
+      t.ink.max += 30;
+      t.ink.perSec *= 1.3;
+      break;
+    case 'gear-wolf':
+      t.pinPad = 2;
+      t.slow = Math.min(0.9, t.slow + 0.04);
+      break;
+    case 'gear-pearl':
+      t.qiMult = 1.4;
+      t.ink.max -= 15;
+      break;
+    case 'gear-mirror':
+      if (t.hearts) t.hearts += 1;
+      t.scoreMult = 0.85;
+      break;
+    default:
+      break;
+  }
+  return t;
+}
+
+/* ----------------------------------------------------------- earning */
+
+/** 汁 for a finished round: score ÷ 25 × the tier's rate, plus answers, peaches and a first clear. */
+function juiceFor(result, tier, firstClear) {
+  const s = result.stats ?? {};
+  const parts = [];
+  const fromScore = Math.round((Math.max(0, result.score) / 25) * tier.juice);
+  parts.push({ label: `得分 ÷25 ×${tier.juice}（${tier.glyph}书）`, n: fromScore });
+  const answers = Object.values(s.counters ?? {}).reduce((a, b) => a + b, 0);
+  if (answers) parts.push({ label: `对症 ×${answers}`, n: answers * 2 });
+  if (s.peaches) parts.push({ label: `仙桃 ×${s.peaches}`, n: s.peaches * 8 });
+  if (firstClear) parts.push({ label: `首通${tier.glyph}书`, n: tier.firstClear });
+  return { total: parts.reduce((a, p) => a + p.n, 0), parts };
+}
+
+/** One-time bounty for 破阵 stars: every new star is worth 25 汁. */
+const STAR_BOUNTY = 25;
+
+/** v2 players get a thank-you on their first v3 launch. */
+function veteranGift(v2) {
+  if (!v2 || typeof v2 !== 'object') return 0;
+  const stars = Object.values(v2.stages ?? {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  const dex = Array.isArray(v2.dex) ? v2.dex.length : 0;
+  const counters = Array.isArray(v2.counters) ? v2.counters.length : 0;
+  return stars * 10 + dex * 10 + counters * 20;
+}
+
+/* ------------------------------------------------------------- skins */
+
+/** Ink-trail palettes (笔锋). glow = the soft outer line, core = the hairline, tip = the pen head. */
+const PEN_SKINS = {
+  'pen-qing': { glow: [110, 220, 255], core: [255, 248, 232], tip: '#ffffff' },
+  'pen-cinnabar': { glow: [255, 64, 48], core: [255, 226, 210], tip: '#fff0e8' },
+  'pen-gold': { glow: [255, 190, 50], core: [255, 246, 196], tip: '#fffbe0' },
+  'pen-neon': { glow: null, core: [255, 255, 255], tip: '#ffffff', neon: true }
+};
+const PAPER_THEME = { 'paper-ye': 'ye', 'paper-gold': 'gold', 'paper-snow': 'snow' };
+const BEAST_THEME = { 'beast-ben': 'ben', 'beast-gold': 'gold', 'beast-ink': 'ink' };
+
+};
+
+// ---- fruit/beasts.js
+__mods["fruit/beasts.js"] = function (__exports, __def) {
+__def("beastFor", () => beastFor);
+__def("beastPowers", () => beastPowers);
+__def("c32", () => c32);
+__def("beastElement", () => beastElement);
+__def("BeastLayer", () => BeastLayer);
+__def("beastIcon", () => beastIcon);
+__def("createBeast", () => createBeast);
+__def("frostFrame", () => frostFrame);
+__def("BEASTS", () => BEASTS);
+__def("BEAST_ORDER", () => BEAST_ORDER);
+__def("beastColors", () => beastColors);
+__def("TIGER_DELAY", () => TIGER_DELAY);
+// src/fruit/beasts.js — 画龙点睛: the 神兽.
+//
+// When 神气 is full and the player taps 点睛 (or uses a 符 from the 果铺), the
+// next stroke is not a blade but a beast's path. Which beast is decided by the
+// element the stroke carries (元素炼成):
+//
+//   火 (a 火龙果 was pinned)  → 火龙 · 焚天   flies the stroke, breathes fire at its end
+//   冰 (a 蓝莓)               → 冰龙 · 封海   flies the stroke, coils, squeezes, freezes the field
+//   火 + 冰 (霜焰 …)          → 冰火双龙      both, braided around the stroke (hidden)
+//   anything else              → 猛虎 · 啸山   a roar that drives the spikes away, three claws
+//
+// The beasts answer 对症 questions through the same flags as a blade does
+// (fire / heavy / loopy), and the pixels they draw are their hitbox.
+//
+// Drawing: dragon bodies are painted pixel by pixel into one shared frame
+// buffer (BeastLayer); heads are painted by evaluating the head's shape at each
+// rotated pixel (crisp at any angle, cached per angle). The tiger head is a
+// front-view sprite. The tiger's claws are three offset copies of the stroke,
+// rendered by the 一笔成技 engine like any other blade.
+
+const { W, H, makeCanvas, hash } = __req("fruit/sprites.js");
+const { Cel, castState, PAD_LO, PAD_HI } = __req("fruit/skill.js");
+
+const BEASTS = {
+  fire: { id: 'fire', name: '火龙', title: '火龙·焚天', seal: '焚', fruit: '火龙果', answers: '化冰 · 开壳 · 隔空', blurb: '沿你的笔迹飞过，到笔尾张口喷火；龙身龙焰碰到的刺一并焚掉', colors: ['#d8321a', '#ffd25a'] },
+  ice: { id: 'ice', name: '冰龙', title: '冰龙·封海', seal: '封', fruit: '蓝莓', answers: '整串 · 开壳 · 隔空', blurb: '沿笔迹飞，绕圈把圈里的全部榨掉，再冻住全场 3 秒：果不落、刺不扎、墨不耗', colors: ['#2a63d8', '#bff6ff'] },
+  tiger: { id: 'tiger', name: '猛虎', title: '猛虎·啸山', seal: '啸', fruit: '不带火冰', answers: '开壳 · 隔空', blurb: '一声虎啸，全场的仙人掌和连藤退散，果子被震高；三道巨爪沿笔势横扫', colors: ['#c8600f', '#fff0b0'] },
+  twin: { id: 'twin', name: '冰火双龙', title: '双龙·戏珠', seal: '珠', fruit: '火龙果＋蓝莓', answers: '化冰 · 整串 · 开壳 · 隔空', blurb: '一笔同时带火带冰：一红一蓝绕着笔迹交缠，最后一起盘绕、冻场', colors: ['#ff5a2a', '#8af6ff'], hidden: true }
+};
+const BEAST_ORDER = ['fire', 'ice', 'tiger', 'twin'];
+
+/** The beast a stroke turns into, from the base elements it carries. */
+function beastFor(leaves = []) {
+  const fire = leaves.includes('fire'), ice = leaves.includes('ice');
+  if (fire && ice) return 'twin';
+  if (fire) return 'fire';
+  if (ice) return 'ice';
+  return 'tiger';
+}
+
+/** What a beast's blade answers (same flags the 对症 rules read). */
+function beastPowers(kind) {
+  return {
+    fire: kind === 'fire' || kind === 'twin',
+    heavy: true,
+    loopy: kind === 'ice' || kind === 'twin'
+  };
+}
+
+/* ------------------------------------------------------------ colour */
+
+const PACK = new Map();
+/** '#rrggbb' → a little-endian RGBA word for a Uint32Array over ImageData. */
+function c32(hex, a = 255) {
+  const key = hex + a;
+  let v = PACK.get(key);
+  if (v === undefined) {
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    v = ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    PACK.set(key, v);
+  }
+  return v;
+}
+
+/* ----------------------------------------------------------- palettes */
+
+// back: dark → light along the lit side; belly: plates; mane: flames / crystals
+const DRAGON_PALS = {
+  ben: {
+    fire: { out: '#2a0503', back: ['#5e0e0b', '#a51d14', '#e2421a', '#ff8a2e'], belly: ['#ffae38', '#ffe08a'], fin: ['#ffc23a', '#fff4b0'], horn: ['#c9b27c', '#fff2d0'], eye: '#fff36a', pupil: '#3a0500', mouth: '#4a0508', tooth: '#fffbe8', mane: ['#ff4a12', '#ffcc3a'], glow: '#ff6a1a', whisker: '#ffe7a0', claw: '#fff2d0', spark: ['#ff4a12', '#ff9a2a', '#ffd84a', '#fff4b0'] },
+    ice: { out: '#04122a', back: ['#123a72', '#2a63b8', '#4f9ee8', '#a8e4ff'], belly: ['#c8efff', '#ffffff'], fin: ['#9fe6ff', '#ffffff'], horn: ['#a8c8e8', '#ffffff'], eye: '#7affff', pupil: '#02122a', mouth: '#0a1a40', tooth: '#ffffff', mane: ['#6fd0ff', '#eaffff'], glow: '#8af6ff', whisker: '#dff8ff', claw: '#ffffff', spark: ['#5aa8ff', '#9fe6ff', '#dff8ff', '#ffffff'] }
+  },
+  gold: {
+    fire: { out: '#2a1800', back: ['#6a4206', '#b8800e', '#f0b52a', '#ffe58a'], belly: ['#fff0b8', '#ffffff'], fin: ['#ff7a2a', '#ffd04a'], horn: ['#e8d7a8', '#ffffff'], eye: '#ff4a2a', pupil: '#2a0500', mouth: '#5a1a05', tooth: '#ffffff', mane: ['#ff8a1a', '#fff06a'], glow: '#ffd04a', whisker: '#fff4c0', claw: '#ffffff', spark: ['#ffb02a', '#ffd84a', '#fff4b0', '#ffffff'] },
+    ice: { out: '#101420', back: ['#4a5468', '#8a96b0', '#c8d2e4', '#ffffff'], belly: ['#eaf2ff', '#ffffff'], fin: ['#9ad8ff', '#ffffff'], horn: ['#d8e4f0', '#ffffff'], eye: '#4ad0ff', pupil: '#0a1020', mouth: '#1a2440', tooth: '#ffffff', mane: ['#b8d8ff', '#ffffff'], glow: '#d8ecff', whisker: '#ffffff', claw: '#ffffff', spark: ['#a8c8ff', '#d8ecff', '#ffffff', '#ffffff'] }
+  },
+  ink: {
+    fire: { out: '#050505', back: ['#141416', '#2a2a2e', '#4a4a50', '#7a7a80'], belly: ['#a8a29a', '#d8d2c6'], fin: ['#c8281a', '#ff5a3a'], horn: ['#8a8680', '#e8e2d6'], eye: '#ff3a2a', pupil: '#000000', mouth: '#3a0a08', tooth: '#f0ece0', mane: ['#1a1a1c', '#c8281a'], glow: '#c8281a', whisker: '#d8d2c6', claw: '#f0ece0', spark: ['#1a1a1c', '#4a4a50', '#c8281a', '#ff5a3a'] },
+    ice: { out: '#050505', back: ['#18181c', '#34343a', '#5a5a62', '#90909a'], belly: ['#b8b8c0', '#e8e8ee'], fin: ['#3a8ad0', '#9ad8ff'], horn: ['#8a8a92', '#f0f0f4'], eye: '#7adfff', pupil: '#000000', mouth: '#0a1424', tooth: '#f0f0f4', mane: ['#1a1a1e', '#9ad8ff'], glow: '#9ad8ff', whisker: '#e8e8ee', claw: '#f0f0f4', spark: ['#1a1a1e', '#5a5a62', '#9ad8ff', '#ffffff'] }
+  }
+};
+
+const TIGER_PALS = {
+  ben: { out: '#1a0a04', fur: ['#7a3208', '#c2580e', '#ec8a1c', '#ffb84a'], white: '#f3ead6', white1: '#ffffff', stripe: '#1c0d06', eye: '#ffe14a', pupil: '#120800', nose: '#5a2a22', noseHi: '#a0605a', mouth: '#4a0710', tongue: '#d8455a', fang: '#fffbea', earIn: '#f0c8b0', glow: '#ffc84a', claw: { colors: ['#b84a0a', '#fff4c8'], behavior: 'ember', amount: 0.45 }, ring: '#ffe08a' },
+  gold: { out: '#14161e', fur: ['#7a8296', '#b8c0d0', '#e4e8f0', '#ffffff'], white: '#ffffff', white1: '#ffffff', stripe: '#14161e', eye: '#6ad4ff', pupil: '#05121c', nose: '#c89aa0', noseHi: '#f0d0d4', mouth: '#3a0a18', tongue: '#e0607a', fang: '#ffffff', earIn: '#f0d8e0', glow: '#9ae4ff', claw: { colors: ['#3a6ad0', '#eaf8ff'], behavior: 'shard', amount: 0.5 }, ring: '#d8f4ff' },
+  ink: { out: '#000000', fur: ['#1c1c20', '#3a3a40', '#62626a', '#9a9aa2'], white: '#e8e2d4', white1: '#fbf7ee', stripe: '#050505', eye: '#ff3a2a', pupil: '#000000', nose: '#2a2a2e', noseHi: '#62626a', mouth: '#2a0806', tongue: '#a8281a', fang: '#fbf7ee', earIn: '#c8c2b4', glow: '#ff5a3a', claw: { colors: ['#1a1a1e', '#ff5a3a'], behavior: 'ember', amount: 0.4 }, ring: '#ff8a6a' }
+};
+
+const beastColors = (kind, theme = 'ben') => {
+  if (kind === 'tiger') {
+    const p = TIGER_PALS[theme] ?? TIGER_PALS.ben;
+    return [p.fur[2], p.glow];
+  }
+  const k = kind === 'twin' ? 'fire' : kind;
+  const p = (DRAGON_PALS[theme] ?? DRAGON_PALS.ben)[k];
+  return [p.back[2], p.glow];
+};
+
+/** Engine element for a beast's blade when a 符 forces a beast the stroke's fruit didn't carry. */
+function beastElement(kind, theme = 'ben') {
+  if (kind === 'tiger') return { ...(TIGER_PALS[theme] ?? TIGER_PALS.ben).claw };
+  if (kind === 'ice') return { colors: ['#2a63d8', '#bff6ff'], behavior: 'shard', amount: 0.6 };
+  if (kind === 'twin') return { colors: ['#3f7fe8', '#ff9a4a'], behavior: 'ember', amount: 0.7 };
+  return { colors: ['#d8321a', '#ffd25a'], behavior: 'ember', amount: 0.7 };
+}
+
+/* ------------------------------------------------------- frame buffer */
+
+/** A full-screen RGBA buffer the dragon bodies are painted into each frame. */
+class BeastLayer {
+  constructor() {
+    this.canvas = makeCanvas(W, H);
+    this.ctx = this.canvas.getContext('2d');
+    this.img = this.ctx.createImageData(W, H);
+    this.buf = new Uint32Array(this.img.data.buffer);
+    this.own = new Int32Array(W * H).fill(-1);
+    this.used = false;
+    this.dirty = false;
+  }
+  begin() {
+    if (this.dirty) {
+      this.buf.fill(0);
+      this.own.fill(-1);
+    }
+    this.used = this.dirty = false;
+  }
+  end(ctx, ox = 0, oy = 0) {
+    if (!this.used) return;
+    this.ctx.putImageData(this.img, 0, 0);
+    ctx.drawImage(this.canvas, ox, oy);
+    this.dirty = true;
+  }
+}
+
+/* ----------------------------------------------------------- geometry */
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const mod = (a, m) => ((a % m) + m) % m;
+function segD(px, py, ax, ay, bx, by) {
+  const vx = bx - ax, vy = by - ay;
+  const t = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1);
+  return Math.hypot(px - ax - vx * t, py - ay - vy * t);
+}
+
+/** Arc-length resample a polyline of {x,y} into points `step` apart, each with s. */
+function resample(pts, step = 2) {
+  const out = [];
+  if (!pts.length) return out;
+  out.push({ x: pts[0].x, y: pts[0].y, s: 0 });
+  let carry = 0, s = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d < 1e-6) continue;
+    let at = step - carry;
+    while (at <= d) {
+      s += step;
+      out.push({ x: a.x + ((b.x - a.x) * at) / d, y: a.y + ((b.y - a.y) * at) / d, s });
+      at += step;
+    }
+    carry = d - (at - step);
+  }
+  const last = pts[pts.length - 1], tail = out[out.length - 1];
+  const rest = Math.hypot(last.x - tail.x, last.y - tail.y);
+  if (rest > 0.4) out.push({ x: last.x, y: last.y, s: tail.s + rest });
+  return out;
+}
+
+function tangentAt(path, i, span = 3) {
+  const a = path[Math.max(0, i - span)], b = path[Math.min(path.length - 1, i + span)];
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const d = Math.hypot(dx, dy) || 1;
+  return [dx / d, dy / d];
+}
+
+/** Position + tangent at arc length s on a resampled path (clamped to its ends). */
+function sampleAt(path, s) {
+  const n = path.length;
+  if (s <= 0) {
+    const [fx, fy] = tangentAt(path, 0);
+    return { x: path[0].x + fx * s, y: path[0].y + fy * s, fx, fy };
+  }
+  const total = path[n - 1].s;
+  if (s >= total) {
+    const [fx, fy] = tangentAt(path, n - 1);
+    return { x: path[n - 1].x + fx * (s - total), y: path[n - 1].y + fy * (s - total), fx, fy };
+  }
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (path[mid].s <= s) lo = mid;
+    else hi = mid;
+  }
+  const a = path[lo], b = path[hi];
+  const t = (s - a.s) / (b.s - a.s || 1);
+  const [fx, fy] = tangentAt(path, t < 0.5 ? lo : hi, 2);
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), fx, fy };
+}
+
+/** The screen-up normal of a heading (with hysteresis so a vertical flight doesn't flip). */
+function upNormal(fx, fy, prev) {
+  let nx = fy, ny = -fx; // one of the two normals
+  if (prev) {
+    if (nx * prev[0] + ny * prev[1] < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    // drift towards screen-up when the choice is clear
+    if (ny > 0.35) {
+      nx = -nx;
+      ny = -ny;
+    }
+    return [nx, ny];
+  }
+  if (ny > 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  return [nx, ny];
+}
+
+/** Continue a heading out of the screen, curling up into the sky (飞龙在天). */
+function exitTrail(x, y, fx, fy, out, { turn = 0.05, step = 3, max = 260, aim = -Math.PI / 2 } = {}) {
+  let a = Math.atan2(fy, fx);
+  for (let i = 0; i < max; i++) {
+    let d = aim - a;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    if (i > 10) a += clamp(d, -turn, turn);
+    x += Math.cos(a) * step;
+    y += Math.sin(a) * step;
+    out.push({ x, y });
+    if (x < -60 || x > W + 60 || y < -70 || y > H + 60) break;
+  }
+  return out;
+}
+
+/** Stroke (game px) → a dragon's flight path. `coil` loops around the stroke before leaving. */
+function flightPath(pts, { coil = false, radius = 40 } = {}) {
+  let base = resample(pts, 2);
+  if (base.length < 3) {
+    const p = pts[0] ?? { x: W / 2, y: H / 2 };
+    base = resample([p, { x: p.x + 30, y: p.y - 10 }], 2);
+  }
+  const strokeLen = base[base.length - 1].s;
+  const raw = base.map((p) => ({ x: p.x, y: p.y }));
+  const end = base[base.length - 1];
+  const [fx, fy] = tangentAt(base, base.length - 1, 4);
+  let center = null, R = radius;
+  if (coil) {
+    // circle around the stroke's middle, on the side the stroke was curving towards
+    let cx = 0, cy = 0;
+    for (const p of base) {
+      cx += p.x;
+      cy += p.y;
+    }
+    cx /= base.length;
+    cy /= base.length;
+    let spread = 0;
+    for (const p of base) spread = Math.max(spread, Math.hypot(p.x - cx, p.y - cy));
+    R = clamp(spread * 0.9, 30, 50);
+    cx = clamp(cx, R * 0.6, W - R * 0.6);
+    cy = clamp(cy, 50 + R * 0.4, H - 40 - R * 0.4);
+    center = { x: cx, y: cy, r: R };
+    const a0 = Math.atan2(end.y - cy, end.x - cx);
+    const r0 = Math.hypot(end.x - cx, end.y - cy);
+    // spin the way the stroke was already turning around the centre
+    const cross = (end.x - cx) * fy - (end.y - cy) * fx;
+    const dir = cross >= 0 ? 1 : -1;
+    const turns = 1.35, steps = 120;
+    for (let i = 1; i <= steps; i++) {
+      const k = i / steps;
+      const a = a0 + dir * k * turns * Math.PI * 2;
+      const r = lerp(r0, R, Math.min(1, k * 4));
+      raw.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+    }
+    const last = raw[raw.length - 1], prev = raw[raw.length - 3];
+    const hx = last.x - prev.x, hy = last.y - prev.y, hd = Math.hypot(hx, hy) || 1;
+    exitTrail(last.x, last.y, hx / hd, hy / hd, raw, { turn: 0.07 });
+    center.coilFrom = strokeLen;
+    center.coilTo = strokeLen + Math.PI * 2 * R * turns;
+  } else {
+    exitTrail(end.x, end.y, fx, fy, raw);
+  }
+  const path = resample(raw, 1.5);
+  return { path, strokeLen, center };
+}
+
+/* -------------------------------------------------------- dragon head */
+
+const HEAD_S = 50;
+const HEAD_CU = 0, HEAD_CV = 3; // the sprite centre in head-local coordinates
+const HORNS = [
+  { a: [0.4, 5.0], b: [-4.6, 9.8], w: 1.1, near: false },
+  { a: [-4.6, 9.8], b: [-10.2, 13.4], w: 0.85, near: false },
+  { a: [-1.6, 5.4], b: [-6.6, 8.8], w: 1.3, near: true },
+  { a: [-6.6, 8.8], b: [-12.8, 11.4], w: 1.0, near: true },
+  { a: [-5.2, 8.0], b: [-4.6, 12.6], w: 0.85, near: true },
+  { a: [-10.2, 10.4], b: [-10.8, 14.4], w: 0.75, near: true }
+];
+
+function shadeKey(v) {
+  return v > 3.4 ? 'b3' : v > 1.3 ? 'b2' : v > -0.5 ? 'b1' : 'b0';
+}
+
+/** Which part of a dragon head is at head-local (u forward, v up). */
+function headKey(u, v, jaw) {
+  // the eye, with an angry brow over it
+  const ex = u - 3.7, ey = v - 2.4;
+  if ((ex * ex) / 5.0 + (ey * ey) / 2.3 < 1) {
+    if ((u - 4.2) ** 2 + ((v - 2.3) ** 2) * 0.8 < 0.75) return 'pupil';
+    if (ex < -0.9 && ey > 0.3) return 'white';
+    return 'eye';
+  }
+  if (u > 1 && u < 7.4 && v > 3.6 + (u - 1) * 0.12 && v < 4.9 + (u - 1) * 0.04) return 'b3';
+  // nostril
+  if ((u - 14.4) ** 2 + (v - 1.9) ** 2 < 0.55) return 'out';
+  // the upper snout, sloping to a rounded tip
+  const top = 4.6 - 0.22 * (u - 2);
+  if (u >= 0.5 && u <= 16.8 && v >= -1.3 && v <= top) {
+    const tip = u - 15.0;
+    if (tip <= 0 || (v <= top - tip * 1.4 && v >= -1.3 + tip * 0.7)) {
+      if (v > top - 0.7 && u > 6 && Math.floor(u * 0.9) % 2 === 0) return 'b3';
+      return shadeKey(v);
+    }
+  }
+  // skull
+  if (((u + 0.4) ** 2) / 40 + ((v - 2.5) ** 2) / 28 < 1) {
+    if (((u + 0.4) ** 2) / 40 + ((v - 2.5) ** 2) / 28 > 0.62 && v > 4 && Math.floor((u + 9) * 0.8) % 2 === 0) return 'b1';
+    return shadeKey(v);
+  }
+  // the lower jaw (rotates open about a hinge under the eye)
+  const A = jaw ? 0.46 : 0;
+  const hu = 0.3, hv = -1.2;
+  const ju = hu + (u - hu) * Math.cos(A) - (v - hv) * Math.sin(A);
+  const jv = hv + (u - hu) * Math.sin(A) + (v - hv) * Math.cos(A);
+  const bottom = -4.5 + 0.17 * (ju - 0.3);
+  if (ju >= 0 && ju <= 14.2 && jv <= -1.3 && jv >= bottom) {
+    if (ju > 12.6 && jv < bottom + (ju - 12.6) * 1.2) return null;
+    if (jaw && jv > -2.2 && mod(ju + 1.3, 2.7) < 0.9) return 'tooth';
+    return jv < bottom + 0.9 ? 'belly1' : jv < bottom + 1.8 ? 'belly0' : 'b0';
+  }
+  // the open mouth
+  if (jaw && u > 1 && u < 15.2 && v < -1.3) {
+    // the jaw's top edge at this u (approximate by rotating back)
+    const top2 = hv + (u - hu) * Math.sin(-A) * -1 - 0.0;
+    const jawTop = -1.3 - (u - hu) * Math.tan(A);
+    if (v > jawTop) {
+      if (v > -2.3 && mod(u, 2.7) < 0.9 && u > 3 && u < 14.5) return 'tooth';
+      return top2 > 9 ? 'mouth' : 'mouth';
+    }
+  }
+  // antlers
+  for (const h of HORNS) {
+    const d = segD(u, v, h.a[0], h.a[1], h.b[0], h.b[1]);
+    if (d < h.w) return h.near ? (v > 9 ? 'horn1' : 'horn0') : 'b0';
+  }
+  // mane: flame tufts streaming back from the skull
+  const mu = u + 3.4, mv = v - 1.0;
+  const mr = Math.hypot(mu, mv), ma = Math.atan2(mv, mu);
+  if (Math.cos(ma) < 0.25 && mr > 4.2) {
+    const reach = 8.2 + 4.6 * Math.abs(Math.sin(ma * 3.1 + 0.5)) + 1.4 * Math.sin(ma * 7);
+    if (mr < reach) return mr > reach - 2.6 ? 'mane1' : 'mane0';
+  }
+  // the beard under the jaw
+  if (!jaw && u > 1.5 && u < 9 && v < -4 && v > -4 - 4.2 * (1 - Math.abs(u - 4.5) / 4) - 1.2 * Math.sin(u * 2)) return 'mane0';
+  // cheek frill
+  if (u > -2.8 && u < 1.4 && v < -0.6 && v > -5.4 + (u + 2.8) * 0.6 && Math.floor(u * 1.3) % 2 === 0) return 'fin';
+  return null;
+}
+
+const headCache = new Map();
+/** A dragon head sprite rotated to angle index ai (of 32), mirrored so the horns stay up. */
+function dragonHeadSprite(pal, palKey, ai, flip, jaw) {
+  const key = `${palKey}|${ai}|${flip}|${jaw}`;
+  let c = headCache.get(key);
+  if (c) return c;
+  const a = (ai / 32) * Math.PI * 2;
+  const fx = Math.cos(a), fy = Math.sin(a);
+  let ux = fy, uy = -fx;
+  if (flip) {
+    ux = -ux;
+    uy = -uy;
+  }
+  const S = HEAD_S;
+  const keys = new Array(S * S).fill(null);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const dx = x + 0.5 - S / 2, dy = y + 0.5 - S / 2;
+      const u = dx * fx + dy * fy + HEAD_CU;
+      const v = dx * ux + dy * uy + HEAD_CV;
+      keys[y * S + x] = headKey(u, v, jaw);
+    }
+  }
+  c = makeCanvas(S, S);
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(S, S);
+  const buf = new Uint32Array(img.data.buffer);
+  const col = {
+    b0: pal.back[0], b1: pal.back[1], b2: pal.back[2], b3: pal.back[3], belly0: pal.belly[0], belly1: pal.belly[1],
+    eye: pal.eye, pupil: pal.pupil, white: '#ffffff', mouth: pal.mouth, tooth: pal.tooth, horn0: pal.horn[0], horn1: pal.horn[1],
+    mane0: pal.mane[0], mane1: pal.mane[1], fin: pal.fin[0], out: pal.out
+  };
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k) buf[i] = c32(col[k]);
+    else {
+      const x = i % S, y = (i / S) | 0;
+      const edge = (x > 0 && keys[i - 1]) || (x < S - 1 && keys[i + 1]) || (y > 0 && keys[i - S]) || (y < S - 1 && keys[i + S]);
+      if (edge) buf[i] = c32(pal.out);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  headCache.set(key, c);
+  return c;
+}
+
+/* --------------------------------------------------------- tiger head */
+
+const TIGER_W = 68, TIGER_H = 60;
+const T_STRIPES = [
+  // forehead arcs and cheek bars, mirrored (x is |x|)
+  [[7, -19], [11, -12], 1.25], [[12, -19.5], [16, -12.5], 1.2], [[16.5, -15], [21, -9], 1.1],
+  [[19, -6], [24.5, -3], 1.15], [[19.5, 0], [25.5, 2], 1.1], [[18, 15], [23.5, 11.5], 1.05], [[16.5, 19], [21, 16.5], 0.95],
+  [[3.5, -21.5], [5.5, -18.5], 0.8]
+];
+function tigerKey(x, y, roar) {
+  const ax = Math.abs(x);
+  // ears
+  const ear = Math.hypot(ax - 18.5, y + 18.5);
+  // eyes (almond, fierce: the outer corner lifts)
+  const ex = ax - 9.6, ey = y + 4 + ex * 0.22;
+  const eyeIn = (ex * ex) / 17 + (ey * ey) / 5.2;
+  // the head silhouette: an oval, plus a ruff of cheek fur
+  const ruff = y > -2 && y < 21 ? 4.5 * Math.max(0, 1 - Math.abs(y - 9) / 12) + 1.6 * Math.abs(Math.sin(y * 0.9)) : 0;
+  const oval = (x * x) / (25 * 25) + ((y - 1) * (y - 1)) / (22 * 22);
+  const inHead = oval < 1 || (ax < 25 + ruff && y > -2 && y < 21 + (roar ? 2 : 0));
+  // the mouth (open when roaring)
+  const mx = x, my = y - 15;
+  const mouthIn = roar && (mx * mx) / 90 + (my * my) / 50 < 1;
+  if (mouthIn) {
+    // fangs
+    if (Math.abs(ax - 5.4) < 1.4 - (y - 9.2) * 0.22 && y > 9 && y < 15.4) return 'fang';
+    if (Math.abs(ax - 4.6) < 1.2 - (21.5 - y) * 0.2 && y < 21.6 && y > 17) return 'fang';
+    if ((x * x) / 26 + ((y - 19.5) ** 2) / 6 < 1) return 'tongue';
+    return 'mouth';
+  }
+  if (!inHead && ear < 7.6 && y < -10) {
+    if (Math.hypot(ax - 18.5, y + 17.6) < 4.2) return 'earIn';
+    return ear > 6.4 ? 'stripe' : 'fur1';
+  }
+  if (!inHead) {
+    // whiskers fanning out of the muzzle
+    for (const [x0, y0, x1, y1] of [[11, 9, 31, 5], [11, 11.5, 32, 12.5], [10, 14, 29, 19]]) {
+      if (ax > x0 && ax < x1 && segD(ax, y, x0, y0, x1, y1) < 0.5) return 'white1';
+    }
+    return null;
+  }
+  if (eyeIn < 1) {
+    if (Math.abs(ex) < 0.75 && Math.abs(ey) < 2.1) return 'pupil';
+    if (ex < -1.6 && ey < -0.4 && ex > -2.8) return 'white1';
+    return 'eye';
+  }
+  if (eyeIn < 1.55) return 'stripe';
+  // white brow spots over the eyes
+  if (((ax - 9) ** 2) / 12 + ((y + 9.6) ** 2) / 2.6 < 1) return 'white';
+  // 王 on the forehead
+  if (y > -18.5 && y < -9.5) {
+    for (const [by, half] of [[-17.6, 5.6], [-14, 4.4], [-10.4, 5.8]]) if (Math.abs(y - by) < 0.85 && ax < half) return 'stripe';
+    if (ax < 0.9 && y > -17.6 && y < -10.4) return 'stripe';
+  }
+  // nose
+  if (y > 1 && y < 7 && ax < 4.2 - (y - 1) * 0.66) return y < 2.6 && ax < 2.2 ? 'noseHi' : 'nose';
+  if (ax < 0.6 && y >= 7 && y < (roar ? 9 : 10.4)) return 'stripe';
+  // muzzle: two white lobes and a chin
+  const lobe = Math.hypot(ax - 4.6, (y - (roar ? 8.4 : 9.6)) * 1.15);
+  if (lobe < 5.6) {
+    for (const [dx, dy] of [[2.8, 8.6], [5, 10.4], [7.2, 9]]) if (Math.abs(ax - dx) < 0.6 && Math.abs(y - (roar ? dy - 1 : dy)) < 0.6) return 'stripe';
+    return 'white';
+  }
+  if (!roar && Math.hypot(x, (y - 15.6) * 1.3) < 4.8) return 'white';
+  if (!roar && Math.abs(y - 13.4 - Math.abs(Math.sin(ax * 0.5)) * 0.6) < 0.6 && ax < 8.4) return 'stripe';
+  // white cheeks
+  if (ax > 11 && y > 4 && y < 19 && ((ax - 16) ** 2) / 40 + ((y - 11.5) ** 2) / 48 < 1) {
+    for (const [a, b, w] of T_STRIPES) if (segD(ax, y, a[0], a[1], b[0], b[1]) < w) return 'stripe';
+    return 'white';
+  }
+  for (const [a, b, w] of T_STRIPES) if (segD(ax, y, a[0], a[1], b[0], b[1]) < w) return 'stripe';
+  // fur shading: lit from the upper left
+  const lit = -y * 0.05 - x * 0.025 + (oval < 0.55 ? 0.35 : 0);
+  return lit > 0.6 ? 'fur3' : lit > 0.18 ? 'fur2' : lit > -0.45 ? 'fur1' : 'fur0';
+}
+
+const tigerCache = new Map();
+function tigerSprite(pal, theme, roar) {
+  const key = `${theme}|${roar}`;
+  let c = tigerCache.get(key);
+  if (c) return c;
+  const S_W = TIGER_W, S_H = TIGER_H;
+  const keys = new Array(S_W * S_H).fill(null);
+  for (let y = 0; y < S_H; y++) for (let x = 0; x < S_W; x++) keys[y * S_W + x] = tigerKey(x + 0.5 - S_W / 2, y + 0.5 - S_H / 2 + 2, roar);
+  c = makeCanvas(S_W, S_H);
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(S_W, S_H);
+  const buf = new Uint32Array(img.data.buffer);
+  const col = { fur0: pal.fur[0], fur1: pal.fur[1], fur2: pal.fur[2], fur3: pal.fur[3], white: pal.white, white1: pal.white1, stripe: pal.stripe, eye: pal.eye, pupil: pal.pupil, nose: pal.nose, noseHi: pal.noseHi, mouth: pal.mouth, tongue: pal.tongue, fang: pal.fang, earIn: pal.earIn };
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k) buf[i] = c32(col[k]);
+    else {
+      const x = i % S_W, y = (i / S_W) | 0;
+      const edge = (x > 0 && keys[i - 1] && keys[i - 1] !== 'white1') || (x < S_W - 1 && keys[i + 1] && keys[i + 1] !== 'white1') || (y > 0 && keys[i - S_W] && keys[i - S_W] !== 'white1') || (y < S_H - 1 && keys[i + S_W] && keys[i + S_W] !== 'white1');
+      if (edge) buf[i] = c32(pal.out);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  // a dither threshold per pixel, for materialising / fading the head
+  c.thresh = Float32Array.from({ length: S_W * S_H }, (_, i) => hash(i % S_W, (i / S_W) | 0, 77));
+  c.pixels = new Uint32Array(buf);
+  tigerCache.set(key, c);
+  return c;
+}
+
+/* --------------------------------------------------------- UI icons */
+
+/** A small portrait of a beast for menus (tiger head / dragon head in profile). */
+function beastIcon(kind, theme = 'ben') {
+  const c = makeCanvas(48, 48);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  if (kind === 'tiger') {
+    const pal = TIGER_PALS[theme] ?? TIGER_PALS.ben;
+    const s = tigerSprite(pal, theme, true);
+    ctx.drawImage(s, 0, 0, TIGER_W, TIGER_H, 1, 2, 46, 46 * (TIGER_H / TIGER_W) * 1.08);
+    return c;
+  }
+  const pals = DRAGON_PALS[theme] ?? DRAGON_PALS.ben;
+  if (kind === 'twin') {
+    const a = dragonHeadSprite(pals.fire, `${theme}:fire`, 0, false, true);
+    const b = dragonHeadSprite(pals.ice, `${theme}:ice`, 16, true, true);
+    ctx.drawImage(a, 0, 0, HEAD_S, HEAD_S, -8, -10, HEAD_S, HEAD_S);
+    ctx.drawImage(b, 0, 0, HEAD_S, HEAD_S, 8, 8, HEAD_S, HEAD_S);
+    return c;
+  }
+  const pal = pals[kind] ?? pals.fire;
+  const s = dragonHeadSprite(pal, `${theme}:${kind}`, 0, false, true);
+  ctx.drawImage(s, 0, 0, HEAD_S, HEAD_S, -1, -1, HEAD_S, HEAD_S);
+  return c;
+}
+
+/* -------------------------------------------------------------- dragon */
+
+let uid = 1;
+
+class Dragon {
+  /**
+   * @param {object} o  { game, cast, kind: 'fire'|'ice', theme, path, strokeLen, center, phase, braid, breath, coil }
+   */
+  constructor(o) {
+    this.g = o.game;
+    this.c = o.cast;
+    this.kind = o.kind;
+    this.pal = (DRAGON_PALS[o.theme] ?? DRAGON_PALS.ben)[o.kind];
+    this.palKey = `${o.theme}:${o.kind}`;
+    this.path = o.path;
+    this.total = o.path[o.path.length - 1].s;
+    this.strokeLen = o.strokeLen;
+    this.center = o.center;
+    this.phase = o.phase ?? 0;
+    this.braid = o.braid ?? 0;
+    this.breathOn = !!o.breath;
+    this.coil = !!o.coil;
+    this.uid = uid++;
+    this.len = 104; // body length in px
+    this.s = 0; // head arc length
+    this.t = 0;
+    this.speed = 330;
+    this.breath = 0;
+    this.breathed = false;
+    this.captured = false;
+    this.spine = [];
+    this.prevUp = null;
+    this.done = false;
+    this.hits = new Set();
+    this.sparks = this.pal.spark;
+  }
+
+  update(dt) {
+    this.t += dt;
+    // fly the stroke at speed, slow to breathe at its end, then leave fast
+    let v = this.speed * (1 + Math.min(1.4, this.t * 0.9));
+    if (this.breathOn && !this.breathed && this.s >= this.strokeLen - 2) {
+      this.breathed = true;
+      this.breath = 0.6;
+      this.g._beastBreath?.(this);
+    }
+    if (this.breath > 0) {
+      this.breath -= dt;
+      v *= 0.18;
+    }
+    if (this.coil) v *= 0.82;
+    this.s += v * dt;
+    this._spine();
+    this._hit();
+    this._emit(dt);
+    if (this.coil && !this.captured && this.center && this.s >= this.center.coilFrom + (this.center.coilTo - this.center.coilFrom) * 0.62) {
+      this.captured = true;
+      this.g._beastCoil?.(this, this.center);
+    }
+    if (this.s - this.len > this.total + 10) this.done = true;
+  }
+
+  get head() {
+    return this.spine[0];
+  }
+
+  _spine() {
+    const sp = [];
+    const N = Math.ceil(this.len / 1.6);
+    for (let k = 0; k <= N; k++) {
+      const s = this.s - k * 1.6;
+      const at = sampleAt(this.path, Math.max(-2, s));
+      const u = k / N;
+      // a slither that grows towards the tail; twin dragons braid around the path
+      const wob = 2.2 * Math.sin(s * 0.11 - this.t * 10 + this.phase) * Math.min(1, k / 10) + this.braid * Math.sin(s * 0.07 + this.phase);
+      const [nx0, ny0] = upNormal(at.fx, at.fy, k === 0 ? this.prevUp : sp[k - 1] ? [sp[k - 1].nx, sp[k - 1].ny] : this.prevUp);
+      const r = u < 0.1 ? lerp(5.3, 6.9, u / 0.1) : 1.4 + 5.6 * Math.pow(Math.max(0, 1 - (u - 0.1) / 0.9), 0.82);
+      sp.push({ x: at.x + nx0 * wob, y: at.y + ny0 * wob, fx: at.fx, fy: at.fy, nx: nx0, ny: ny0, r, s, k, u });
+    }
+    this.prevUp = [sp[0].nx, sp[0].ny];
+    this.spine = sp;
+  }
+
+  /** Everything the body, the head and the fire touch. */
+  _hit() {
+    const g = this.g;
+    const sp = this.spine;
+    if (!sp.length) return;
+    const head = sp[0];
+    const mouth = { x: head.x + head.fx * 15, y: head.y + head.fy * 15 };
+    for (const f of g.fruits) {
+      if (f.state === 'cut' || f.state === 'gone' || f.pull) continue;
+      if (f.state === 'pinned') continue;
+      if (f.state === 'held' && f.owner !== this.c) continue;
+      if (this.hits.has(f.id) && !f.def.hazard) continue;
+      const r = f.def.r;
+      let hit = false;
+      if (f.def.vine) {
+        const c = Math.cos(f.ang) * f.len, s = Math.sin(f.ang) * f.len;
+        for (let k = 0; k < sp.length; k += 3) {
+          const p = sp[k];
+          if (segD(p.x, p.y, f.x - c, f.y - s, f.x + c, f.y + s) < p.r + 3) {
+            hit = true;
+            break;
+          }
+        }
+      } else {
+        if (Math.hypot(mouth.x - f.x, mouth.y - f.y) < r + 7) hit = true;
+        for (let k = 0; k < sp.length && !hit; k += 2) {
+          const p = sp[k];
+          if (p.s < -1) break;
+          if (Math.hypot(p.x - f.x, p.y - f.y) < p.r + r * (f.def.hazard ? 0.5 : 0.75)) hit = true;
+        }
+      }
+      if (!hit) continue;
+      this.hits.add(f.id);
+      if (f.def.hazard) g._beastHazard?.(f, this.kind === 'ice' ? '冰裂' : '焚');
+      else g._beastCut?.(f, this.c, Math.atan2(head.fy, head.fx), this.kind);
+    }
+    // the breath: a cone of fire out of the mouth
+    if (this.breath > 0 && this.kind === 'fire') {
+      const a0 = Math.atan2(head.fy, head.fx);
+      for (const f of g.fruits) {
+        if (f.state !== 'live' && !(f.state === 'held' && f.owner === this.c)) continue;
+        if (f.pull) continue;
+        const dx = f.x - mouth.x, dy = f.y - mouth.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 82 + f.def.r) continue;
+        let da = Math.atan2(dy, dx) - a0;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        if (Math.abs(da) > 0.46 + f.def.r / Math.max(12, d)) continue;
+        if (f.def.hazard) g._beastHazard?.(f, '焚');
+        else g._beastCut?.(f, this.c, a0, 'fire');
+      }
+    }
+  }
+
+  _emit(dt) {
+    const g = this.g;
+    const sp = this.spine;
+    if (!sp.length) return;
+    const n = this.kind === 'fire' ? 3 : 2;
+    for (let i = 0; i < n; i++) {
+      const p = sp[Math.floor(Math.random() * sp.length)];
+      if (p.s < 0) continue;
+      const side = Math.random() < 0.5 ? -1 : 1;
+      if (this.kind === 'fire') {
+        g.drops.push({ x: p.x + p.nx * p.r * side, y: p.y + p.ny * p.r * side, vx: (Math.random() - 0.5) * 30, vy: -40 - Math.random() * 60, color: this.sparks[Math.floor(Math.random() * 4)], size: Math.random() < 0.3 ? 2 : 1, life: 0.3 + Math.random() * 0.35, stain: false, g: -30 });
+      } else {
+        g.puffs.push({ x: p.x + p.nx * p.r * side, y: p.y + p.ny * p.r * side, vx: (Math.random() - 0.5) * 16, vy: 10 + Math.random() * 20, life: 0.5 + Math.random() * 0.5, max: 1, color: this.sparks[2 + Math.floor(Math.random() * 2)], size: Math.random() < 0.3 ? 2 : 1 });
+      }
+    }
+    if (this.breath > 0 && this.kind === 'fire') {
+      const head = sp[0];
+      const a0 = Math.atan2(head.fy, head.fx);
+      const mx = head.x + head.fx * 15, my = head.y + head.fy * 15;
+      for (let i = 0; i < 9; i++) {
+        const a = a0 + (Math.random() - 0.5) * 0.8;
+        const sp2 = 170 + Math.random() * 130;
+        g.drops.push({ x: mx, y: my, vx: Math.cos(a) * sp2, vy: Math.sin(a) * sp2, color: this.sparks[Math.min(3, Math.floor(Math.random() * 4.6))], size: Math.random() < 0.55 ? 2 : 3, life: 0.22 + Math.random() * 0.22, stain: false, g: -60, drag: 2.2 });
+      }
+    }
+  }
+
+  /** Body into the shared buffer (tail first, so the head end overlaps). */
+  drawBody(layer, frame) {
+    const sp = this.spine;
+    if (!sp.length) return;
+    const P = this.pal;
+    const col = {
+      out: c32(P.out), back: P.back.map((h) => c32(h)), belly: P.belly.map((h) => c32(h)), fin: P.fin.map((h) => c32(h)),
+      mane: P.mane.map((h) => c32(h)), glow: c32(P.glow, 120), claw: c32(P.claw)
+    };
+    const buf = layer.buf, own = layer.own;
+    const base = this.uid * 10000;
+    const put = (x, y, v, tag, outline = false) => {
+      x = Math.round(x);
+      y = Math.round(y);
+      if (x < 0 || y < 0 || x >= W || y >= H) return;
+      const i = y * W + x;
+      if (outline) {
+        const o = own[i];
+        if (o !== -1 && Math.abs(o - tag) < 16) return;
+      }
+      buf[i] = v;
+      own[i] = tag;
+    };
+    const line = (ax, ay, bx, by, v, tag, thick = 1) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay)));
+      for (let j = 0; j <= n; j++) {
+        const t = j / n;
+        const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+        put(x, y, v, tag);
+        if (thick > 1) {
+          put(x + 1, y, v, tag);
+          if (thick > 2) put(x, y + 1, v, tag);
+        }
+      }
+    };
+    const outlined = (ax, ay, bx, by, v, tag, thick) => {
+      const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay)));
+      for (let j = 0; j <= n; j++) {
+        const t = j / n;
+        const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+        for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [thick, 0], [thick, 1]]) put(x + ox, y + oy, col.out, tag, true);
+      }
+      line(ax, ay, bx, by, v, tag, thick);
+    };
+    const N = sp.length;
+    let lastFin = -99, lastLeg = -1;
+    for (let k = N - 1; k >= 0; k--) {
+      const p = sp[k];
+      if (p.s < -1.5) continue;
+      const tag = base + k;
+      // tail tuft
+      if (k === N - 1) {
+        for (let j = -2; j <= 2; j++) {
+          const a = Math.atan2(-p.fy, -p.fx) + j * 0.34;
+          const L = 6 + 3 * Math.abs(Math.sin(this.t * 14 + j)) - Math.abs(j) * 0.6;
+          outlined(p.x, p.y, p.x + Math.cos(a) * L, p.y + Math.sin(a) * L, col.mane[j & 1], tag, 2);
+        }
+      }
+      // legs: a front pair and a back pair, swimming
+      for (const at of [0.2, 0.58]) {
+        if (Math.abs(p.u - at) < 0.012 && lastLeg !== at) {
+          lastLeg = at;
+          for (const far of [1, 0]) {
+            const sw = Math.sin(this.t * 11 + at * 9 + far * 1.7) * 0.6;
+            const ang = 0.55 + sw;
+            const dx = -p.nx * Math.cos(ang) - p.fx * Math.sin(ang), dy = -p.ny * Math.cos(ang) - p.fy * Math.sin(ang);
+            const rx = p.x - p.nx * p.r * 0.5 + p.fx * (far ? 2 : 0), ry = p.y - p.ny * p.r * 0.5 + p.fy * (far ? 2 : 0);
+            const L = far ? 6 : 7.5;
+            const kx = rx + dx * L, ky = ry + dy * L;
+            outlined(rx, ry, kx, ky, far ? col.back[0] : col.back[2], tag, 2);
+            for (const cl of [-0.7, 0, 0.7]) {
+              const cx = Math.cos(cl) * dx - Math.sin(cl) * dy, cy = Math.sin(cl) * dx + Math.cos(cl) * dy;
+              line(kx, ky, kx + (cx + p.fx * 0.6) * 2.6, ky + (cy + p.fy * 0.6) * 2.6, col.claw, tag);
+            }
+          }
+        }
+      }
+      // dorsal fins every few px, taller near the neck
+      if (p.s - lastFin <= -4.6 || lastFin === -99) {
+        if (p.u > 0.06 && p.u < 0.94) {
+          lastFin = p.s;
+          const h = 2.4 + 3.6 * (1 - p.u) + (Math.floor(p.s / 4.6) % 2 ? 0 : 1.2);
+          const bx = p.x + p.nx * (p.r - 0.8), by = p.y + p.ny * (p.r - 0.8);
+          const tx = bx + p.nx * h - p.fx * h * 0.75, ty = by + p.ny * h - p.fy * h * 0.75;
+          outlined(bx - p.fx, by - p.fy, tx, ty, col.fin[0], tag, 2);
+          put(tx, ty, col.fin[1], tag);
+        }
+      } else if (lastFin === -99) lastFin = p.s;
+      // the body disc, with a soft dithered glow outside the outline
+      const r = p.r, R = r + 1, G = r + 2.6;
+      const x0 = Math.max(0, Math.floor(p.x - G)), x1 = Math.min(W - 1, Math.ceil(p.x + G));
+      const y0 = Math.max(0, Math.floor(p.y - G)), y1 = Math.min(H - 1, Math.ceil(p.y + G));
+      for (let y = y0; y <= y1; y++) {
+        const dy = y + 0.5 - p.y;
+        for (let x = x0; x <= x1; x++) {
+          const dx = x + 0.5 - p.x;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > G * G) continue;
+          const i = y * W + x;
+          if (d2 > R * R) {
+            if (own[i] === -1 && ((x + y + frame) & 1) === 0 && (k & 1) === 0) {
+              buf[i] = col.glow;
+              own[i] = -2;
+            }
+            continue;
+          }
+          if (d2 > r * r) {
+            const o = own[i];
+            if (o < 0 || Math.abs(o - tag) > 14) {
+              buf[i] = col.out;
+              own[i] = tag;
+            }
+            continue;
+          }
+          const lat = (dx * p.nx + dy * p.ny) / r;
+          const along = dx * p.fx + dy * p.fy;
+          const s = p.s + along;
+          let v;
+          if (lat < -0.4) v = lat < -0.86 ? col.back[0] : Math.floor(s / 2.7) & 1 ? col.belly[0] : col.belly[1];
+          else {
+            let idx = lat > 0.84 ? 1 : lat > 0.3 ? 3 : lat > -0.06 ? 2 : lat > -0.26 ? 1 : 0;
+            const ch = mod(s + Math.abs(lat) * r * 0.9, 4.4);
+            if (ch < 1.05 && idx > 0) idx -= 1;
+            v = col.back[idx];
+          }
+          buf[i] = v;
+          own[i] = tag;
+        }
+      }
+    }
+    layer.used = true;
+  }
+
+  /** Head sprite, whiskers. */
+  drawTop(ctx) {
+    const sp = this.spine;
+    if (!sp.length) return;
+    const h = sp[0];
+    if (h.s < -1) return;
+    const a = Math.atan2(h.fy, h.fx);
+    const ai = mod(Math.round((a / (Math.PI * 2)) * 32), 32);
+    // horns up: the flip that keeps the sprite's up-normal pointing at the screen's up
+    const ux = Math.sin(a), uy = -Math.cos(a);
+    const flip = ux * h.nx + uy * h.ny < 0;
+    const jaw = this.breath > 0 || Math.floor(this.t * 6) % 5 === 0 || this.t < 0.25;
+    const spr = dragonHeadSprite(this.pal, this.palKey, ai, flip, jaw);
+    const cx = h.x + h.nx * (HEAD_CV - 3) - h.fx * HEAD_CU, cy = h.y + h.ny * (HEAD_CV - 3) - h.fy * HEAD_CU;
+    // whiskers stream back from the snout
+    ctx.fillStyle = this.pal.whisker;
+    for (const [lu, lv, ph] of [[14.5, 0.4, 0], [13.6, 2.6, 1.9]]) {
+      let x = h.x + h.fx * lu + h.nx * lv, y = h.y + h.fy * lu + h.ny * lv;
+      for (let j = 1; j <= 11; j++) {
+        const w = Math.sin(this.t * 9 + j * 0.75 + ph) * j * 0.32;
+        x += -h.fx * 1.9 + h.nx * (w * 0.4 + (ph ? 0.35 : -0.15));
+        y += -h.fy * 1.9 + h.ny * (w * 0.4 + (ph ? 0.35 : -0.15));
+        ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+      }
+    }
+    ctx.drawImage(spr, Math.round(cx - HEAD_S / 2), Math.round(cy - HEAD_S / 2));
+    // a glint in the eye
+    if ((Math.floor(this.t * 10) & 3) === 0) {
+      ctx.fillStyle = '#ffffff';
+      const ex = h.x + h.fx * 3.7 + h.nx * 2.4, ey = h.y + h.fy * 3.7 + h.ny * 2.4;
+      ctx.fillRect(Math.round(ex), Math.round(ey), 1, 1);
+    }
+  }
+}
+
+/* --------------------------------------------------- the four beasts */
+
+/** 火龙 / 冰龙: one dragon. */
+class DragonBeast {
+  constructor(game, cast, kind, stroke, theme) {
+    this.kind = kind;
+    this.g = game;
+    const coil = kind === 'ice';
+    const fp = flightPath(stroke.pts, { coil });
+    this.center = fp.center;
+    this.dragons = [new Dragon({ game, cast, kind, theme, path: fp.path, strokeLen: fp.strokeLen, center: fp.center, breath: kind === 'fire', coil })];
+    this.t = 0;
+    this.done = false;
+    this.origin = stroke.pts[0];
+  }
+  update(dt) {
+    this.t += dt;
+    for (const d of this.dragons) if (!d.done) d.update(dt);
+    this.done = this.dragons.every((d) => d.done);
+  }
+  drawBody(layer, frame) {
+    for (const d of this.dragons) if (!d.done) d.drawBody(layer, frame);
+  }
+  drawTop(ctx) {
+    for (const d of this.dragons) if (!d.done) d.drawTop(ctx);
+  }
+}
+
+/** 冰火双龙: a fire dragon and an ice dragon braided around the stroke, both coiling. */
+class TwinBeast {
+  constructor(game, cast, stroke, theme) {
+    this.kind = 'twin';
+    this.g = game;
+    const fp = flightPath(stroke.pts, { coil: true });
+    this.center = fp.center;
+    this.dragons = [
+      new Dragon({ game, cast, kind: 'fire', theme, path: fp.path, strokeLen: fp.strokeLen, center: fp.center, phase: 0, braid: 7, coil: true }),
+      new Dragon({ game, cast, kind: 'ice', theme, path: fp.path, strokeLen: fp.strokeLen, center: fp.center, phase: Math.PI, braid: 7, coil: true })
+    ];
+    this.dragons[1].s = -10; // the ice dragon follows a beat behind
+    this.t = 0;
+    this.done = false;
+    this.origin = stroke.pts[0];
+  }
+  update(dt) {
+    this.t += dt;
+    for (const d of this.dragons) if (!d.done) d.update(dt);
+    this.done = this.dragons.every((d) => d.done);
+  }
+  drawBody(layer, frame) {
+    for (const d of this.dragons) if (!d.done) d.drawBody(layer, frame);
+  }
+  drawTop(ctx) {
+    for (const d of this.dragons) if (!d.done) d.drawTop(ctx);
+    // the pearl the two dragons chase (双龙戏珠)
+    const a = this.dragons[0].spine[0], b = this.dragons[1].spine[0];
+    if (!a || !b || this.dragons[0].done) return;
+    const px = (a.x + b.x) / 2 + (a.fx + b.fx) * 9, py = (a.y + b.y) / 2 + (a.fy + b.fy) * 9;
+    const pulse = 3.2 + Math.sin(this.t * 14) * 0.7;
+    for (let y = -6; y <= 6; y++) {
+      for (let x = -6; x <= 6; x++) {
+        const d = Math.hypot(x, y);
+        if (d > pulse + 1.8) continue;
+        ctx.fillStyle = d < pulse * 0.45 ? '#ffffff' : d < pulse ? '#fff2b0' : 'rgba(255,190,90,0.5)';
+        if (d >= pulse && (x + y) & 1) continue;
+        ctx.fillRect(Math.round(px + x), Math.round(py + y), 1, 1);
+      }
+    }
+  }
+}
+
+/** Extend a cel-space stroke at both ends to the edge of the safe pad. */
+function extendBoth(points) {
+  const n = points.length;
+  if (n < 2) return points;
+  const reach = (p, dx, dy) => {
+    let r = Infinity;
+    if (dx > 1e-3) r = Math.min(r, (PAD_HI - p.x) / dx);
+    if (dx < -1e-3) r = Math.min(r, (PAD_LO - p.x) / dx);
+    if (dy > 1e-3) r = Math.min(r, (PAD_HI - p.y) / dy);
+    if (dy < -1e-3) r = Math.min(r, (PAD_LO - p.y) / dy);
+    return Number.isFinite(r) ? Math.max(0, r) : 0;
+  };
+  const a = points[0], a2 = points[Math.min(n - 1, 4)];
+  const b = points[n - 1], b2 = points[Math.max(0, n - 5)];
+  let ax = a.x - a2.x, ay = a.y - a2.y;
+  let bx = b.x - b2.x, by = b.y - b2.y;
+  const al = Math.hypot(ax, ay) || 1, bl = Math.hypot(bx, by) || 1;
+  ax /= al;
+  ay /= al;
+  bx /= bl;
+  by /= bl;
+  const ra = Math.min(70, reach(a, ax, ay)), rb = Math.min(90, reach(b, bx, by));
+  const lead = Math.round(ra / 0.35); // ms the lead-in takes (fast)
+  const out = [];
+  const steps = Math.ceil(ra / 2.5);
+  for (let i = steps; i >= 1; i--) {
+    const d = (ra * i) / steps;
+    out.push({ x: clamp(a.x + ax * d, PAD_LO, PAD_HI), y: clamp(a.y + ay * d, PAD_LO, PAD_HI), t: Math.round(((steps - i) / steps) * lead) });
+  }
+  for (const p of points) out.push({ x: p.x, y: p.y, t: p.t + lead });
+  const tEnd = out[out.length - 1].t;
+  const stepsB = Math.ceil(rb / 2.5);
+  for (let i = 1; i <= stepsB; i++) {
+    const d = (rb * i) / stepsB;
+    out.push({ x: clamp(b.x + bx * d, PAD_LO, PAD_HI), y: clamp(b.y + by * d, PAD_LO, PAD_HI), t: Math.round(tEnd + d / 0.4) });
+  }
+  // keep time strictly increasing
+  let last = -1;
+  for (const p of out) {
+    if (p.t <= last) p.t = last + 1;
+    last = p.t;
+  }
+  return out;
+}
+
+/** Offset a cel-space polyline sideways by `off` px. */
+function offsetPoints(points, off) {
+  const n = points.length;
+  return points.map((p, i) => {
+    const a = points[Math.max(0, i - 2)], b = points[Math.min(n - 1, i + 2)];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.hypot(dx, dy) || 1;
+    return { x: clamp(p.x + (-dy / d) * off, PAD_LO, PAD_HI), y: clamp(p.y + (dx / d) * off, PAD_LO, PAD_HI), t: p.t };
+  });
+}
+
+const TIGER_DELAY = 560; // ms of roar before the claws come down
+
+/** 猛虎: a head that roars, then three claws rake along the stroke. */
+class TigerBeast {
+  constructor(game, cast, stroke, theme) {
+    this.kind = 'tiger';
+    this.g = game;
+    this.c = cast;
+    this.theme = theme;
+    this.pal = TIGER_PALS[theme] ?? TIGER_PALS.ben;
+    const pts = stroke.pts;
+    const a = pts[0], b = pts[pts.length - 1];
+    let dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 6) {
+      dx = 1;
+      dy = 0;
+    } else {
+      dx /= d;
+      dy /= d;
+    }
+    this.dir = { x: dx, y: dy };
+    this.x = clamp(a.x - dx * 16, 36, W - 36);
+    this.y = clamp(a.y - dy * 16, 46, H - 84);
+    this.origin = { x: this.x, y: this.y };
+    this.t = 0;
+    this.done = false;
+    this.roared = false;
+    this.mouth = { x: this.x, y: this.y + 14 };
+    // the three claws: the cast's own blade (centre) + two offset copies
+    const sk = cast.skill;
+    const center = extendBoth(sk.body.points);
+    const el = { ...this.pal.claw };
+    const traits = [{ id: 'impact-frame', params: { timing: 260 } }, { id: 'afterimage', params: { count: 2, spread: 0.4 } }];
+    cast.skill = { ...sk, renderBody: { id: `claw-0-${sk.body.seed}`, preset: null, stroke: { points: center, width: 0.85 }, seed: sk.body.seed }, engineElement: el, traits };
+    this.claws = [-5.6, 5.6].map((off, i) => ({
+      cel: new Cel(),
+      ms: -70 * (i + 1),
+      skill: { renderBody: { id: `claw-${i + 1}-${sk.body.seed}`, preset: null, stroke: { points: offsetPoints(center, off), width: 0.7 }, seed: (sk.body.seed + 97 * (i + 1)) >>> 0 }, engineElement: el, traits }
+    }));
+  }
+
+  update(dt) {
+    const g = this.g;
+    this.t += dt;
+    if (!this.roared && this.t > 0.2) {
+      this.roared = true;
+      g._beastRoar?.(this);
+    }
+    // the claws follow the cast's own clock (it starts at −TIGER_DELAY ms)
+    for (const cl of this.claws) {
+      cl.ms = this.c.ms - 70 * (this.claws.indexOf(cl) + 1);
+      if (cl.ms >= 0 && cl.ms < 1072) {
+        cl.cel.render(castState(cl.skill, cl.ms));
+        g._hitCel?.(cl.cel, this.c);
+      } else if (cl.ms >= 1072 && !cl.cleared) {
+        cl.cleared = true;
+        cl.cel.clear?.();
+      }
+    }
+    // lunge along the stroke once the claws are out
+    if (this.t > TIGER_DELAY / 1000) {
+      const k = Math.min(1, (this.t - TIGER_DELAY / 1000) / 0.5);
+      this.x = this.origin.x + this.dir.x * 34 * k;
+      this.y = this.origin.y + this.dir.y * 34 * k;
+    }
+    if (this.t > 1.75 && this.claws.every((c) => c.ms >= 1072)) this.done = true;
+  }
+
+  drawBody() {}
+
+  drawCels(ctx, ox) {
+    for (const cl of this.claws) if (cl.ms >= 0 && cl.ms < 1072) ctx.drawImage(cl.cel.canvas, ox, 0, 256, 256);
+  }
+
+  drawTop(ctx, frame) {
+    const t = this.t;
+    const roar = t > 0.16 && t < 0.95;
+    const spr = tigerSprite(this.pal, this.theme, roar);
+    // materialise in, hold, then dissolve as it lunges
+    const vis = t < 0.16 ? t / 0.16 : t < 0.9 ? 1 : Math.max(0, 1 - (t - 0.9) / 0.55);
+    if (vis <= 0) return;
+    const shakeX = roar ? Math.round(Math.sin(t * 90) * 1.5) : 0;
+    const x0 = Math.round(this.x - TIGER_W / 2) + shakeX, y0 = Math.round(this.y - TIGER_H / 2);
+    // speed lines behind the roar
+    if (roar) {
+      ctx.fillStyle = 'rgba(255,248,224,0.55)';
+      for (let i = 0; i < 26; i++) {
+        const a = (i / 26) * Math.PI * 2 + hash(i, frame >> 2, 5) * 0.2;
+        const r0 = 34 + hash(i, frame >> 1, 3) * 16, r1 = r0 + 22 + hash(i, 9, frame >> 2) * 60;
+        for (let r = r0; r < r1; r += 1.5) ctx.fillRect(Math.round(this.x + Math.cos(a) * r), Math.round(this.y + 6 + Math.sin(a) * r), 1, 1);
+      }
+    }
+    if (vis >= 1) ctx.drawImage(spr, x0, y0);
+    else {
+      // dithered appearance / dissolve
+      const tmp = this._tmp ?? (this._tmp = makeCanvas(TIGER_W, TIGER_H));
+      const tctx = tmp.getContext('2d');
+      const img = tctx.createImageData(TIGER_W, TIGER_H);
+      const buf = new Uint32Array(img.data.buffer);
+      const src = spr.pixels, th = spr.thresh;
+      for (let i = 0; i < buf.length; i++) if (th[i] < vis) buf[i] = src[i];
+      tctx.putImageData(img, 0, 0);
+      ctx.drawImage(tmp, x0, y0);
+    }
+    // glowing eyes while it roars
+    if (roar) {
+      ctx.fillStyle = this.pal.glow;
+      for (const s of [-1, 1]) {
+        const ex = Math.round(this.x + s * 9.6) + shakeX, ey = Math.round(this.y - 6);
+        ctx.fillRect(ex - 3, ey, 2, 1);
+        ctx.fillRect(ex + 2, ey - 1, 2, 1);
+      }
+    }
+  }
+}
+
+/**
+ * Turn a cast into a beast. Returns the runtime: { kind, update(dt), drawBody(layer, frame),
+ * drawTop(ctx, frame), done } (tigers also drawCels).
+ */
+function createBeast(game, cast, kind, stroke, theme = 'ben') {
+  if (kind === 'tiger') return new TigerBeast(game, cast, stroke, theme);
+  if (kind === 'twin') return new TwinBeast(game, cast, stroke, theme);
+  return new DragonBeast(game, cast, kind, stroke, theme);
+}
+
+/* ---------------------------------------------------- frost overlay */
+
+let frostCache = null;
+/** Ice crystals growing in from the screen edges (冰封全场). */
+function frostFrame() {
+  if (frostCache) return frostCache;
+  const c = makeCanvas(W, H);
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(W, H);
+  const buf = new Uint32Array(img.data.buffer);
+  const cols = [c32('#e8fbff', 230), c32('#bff0ff', 200), c32('#7fd0f0', 170), c32('#ffffff', 255)];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const e = Math.min(x, y, W - 1 - x, H - 1 - y);
+      const jag = 5 + 9 * hash(Math.floor(x / 5), Math.floor(y / 5), 91) + 4 * Math.sin((x + y) * 0.35);
+      if (e < jag) {
+        const k = e / jag;
+        const v = hash(x, y, 92);
+        if (k > 0.75 && v < 0.5) continue;
+        buf[y * W + x] = cols[k < 0.25 ? 0 : k < 0.5 ? 1 : v < 0.15 ? 3 : 2];
+      }
+    }
+  }
+  // a few crystal spikes reaching in
+  for (let i = 0; i < 34; i++) {
+    const side = i % 4;
+    let x = side === 0 ? 0 : side === 1 ? W - 1 : hash(i, 1, 93) * W;
+    let y = side === 2 ? 0 : side === 3 ? H - 1 : hash(i, 2, 94) * H;
+    const ang = side === 0 ? 0 : side === 1 ? Math.PI : side === 2 ? Math.PI / 2 : -Math.PI / 2;
+    const a = ang + (hash(i, 3, 95) - 0.5) * 1.1;
+    const L = 10 + hash(i, 4, 96) * 18;
+    for (let j = 0; j < L; j++) {
+      x += Math.cos(a);
+      y += Math.sin(a);
+      const xi = Math.round(x), yi = Math.round(y);
+      if (xi < 0 || yi < 0 || xi >= W || yi >= H) break;
+      buf[yi * W + xi] = cols[j > L - 3 ? 3 : 0];
+      if (j % 4 === 2 && j < L - 3) {
+        for (const s of [-1, 1]) {
+          const bx = Math.round(x + Math.cos(a + s * 0.9) * 2), by = Math.round(y + Math.sin(a + s * 0.9) * 2);
+          if (bx >= 0 && by >= 0 && bx < W && by < H) buf[by * W + bx] = cols[1];
+        }
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  frostCache = c;
+  return c;
+}
 
 };
 
@@ -3265,7 +5014,9 @@ __def("STAGE_HOVER", () => STAGE_HOVER);
 const { W, H, FRUITS, VINE_THICK, buildSprites, paintBackdrop, paintVignette, makeCanvas, drawVine } = __req("fruit/sprites.js");
 const { Cel, buildSkill, castState, cutAngle, finalizePoints, CAST_END_MS, PAD_LO, PAD_HI } = __req("fruit/skill.js");
 const { buildSchedule, buildStageSchedule, ROUND } = __req("fruit/waves.js");
-const { TIERS, STAGE_TIER, COUNTERS } = __req("fruit/tiers.js");
+const { TIERS, STAGE_TIER, COUNTERS, QI_MAX } = __req("fruit/tiers.js");
+const { applyGear, PEN_SKINS, PAPER_THEME, BEAST_THEME } = __req("fruit/shop.js");
+const { BEASTS, beastFor, beastPowers, beastElement, createBeast, BeastLayer, TIGER_DELAY, frostFrame } = __req("fruit/beasts.js");
 const { createStrokeBody } = __req("vfx/index.js");
 const { fusionId } = __req("catalog.js");
 
@@ -3314,8 +5065,12 @@ class Game {
     this.ui = o.ui;
     this.dex = o.dex;
     this.known = o.known ?? new Set();
+    this.beastBook = o.beastBook ?? new Set();
+    this.freeSummons = !!o.freeSummons;
     buildSprites();
+    this.paper = 'ye';
     this.backdrop = paintBackdrop();
+    this.beastLayer = new BeastLayer();
     this.vignette = paintVignette();
     this.stains = makeCanvas(W, H);
     this.sctx = this.stains.getContext('2d', { willReadFrequently: true });
@@ -3329,7 +5084,19 @@ class Game {
     this.reset();
   }
 
-  reset() {
+  reset(loadout = {}) {
+    this.charms = [...(loadout.charms ?? [])];
+    this.usedCharms = new Set();
+    this.penSkin = PEN_SKINS[loadout.skins?.pen] ?? PEN_SKINS['pen-qing'];
+    this.beastTheme = BEAST_THEME[loadout.skins?.beast] ?? 'ben';
+    const paper = PAPER_THEME[loadout.skins?.paper] ?? 'ye';
+    if (this.paper !== paper) this.backdrop = paintBackdrop(paper);
+    this.paper = paper;
+    this.qi = this.freeSummons ? QI_MAX : 0;
+    this.armed = null;
+    this.armedCharm = false;
+    this.freeze = 0;
+    this.cinema = 0;
     this.fruits = [];
     this.halves = [];
     this.drops = [];
@@ -3351,6 +5118,7 @@ class Game {
     this.missFlash = 0;
     this.heartFlash = 0;
     this.score = 0;
+    this.scoreRemainder = 0;
     this.combo = 0;
     this.inkMax = this.tier.ink.max;
     this.ink = this.inkMax;
@@ -3368,17 +5136,18 @@ class Game {
     this.ghost = null;
     this.stats = {
       cut: 0, missed: 0, pricked: 0, casts: 0, bestChain: 0, maxMult: 1, bestCombo: 0, shapes: {}, fusions: [], newFusions: [], bonuses: 0,
-      counters: {}, newCounters: [], cracks: 0, shatters: 0, splits: 0, heartsLost: 0, heartsGained: 0
+      counters: {}, newCounters: [], cracks: 0, shatters: 0, splits: 0, heartsLost: 0, heartsGained: 0,
+      beasts: {}, newBeasts: [], peaches: 0
     };
     this.sctx.clearRect(0, 0, W, H);
     this.actx.clearRect(0, 0, W, H);
   }
 
-  /** 今日果阵 at one of the three tiers. */
-  start(seedInfo, tierId = 'xing') {
-    this.tier = TIERS[tierId] ?? TIERS.xing;
+  /** 今日果阵 with this round's permitted loadout. */
+  start(seedInfo, tierId = 'xing', loadout = {}) {
+    this.tier = applyGear(TIERS[tierId] ?? TIERS.xing, loadout.gear);
     this.mode = 'daily';
-    this.reset();
+    this.reset(loadout);
     this.seedInfo = seedInfo;
     this.schedule = buildSchedule(seedInfo.seed, this.tier);
     this.hearts = this.maxHearts = this.tier.hearts;
@@ -3386,11 +5155,12 @@ class Game {
   }
 
   /** 一笔破阵: one formation, one stroke, a fixed pot of ink. */
-  startStage(stage) {
-    this.tier = STAGE_TIER;
+  startStage(stage, loadout = {}) {
+    this.tier = applyGear(STAGE_TIER, null);
     this.mode = 'stage';
-    this.reset();
+    this.reset(loadout);
     this.stage = stage;
+    if (stage.beast) this.qi = QI_MAX;
     this.seedInfo = { id: `stage-${stage.id}`, label: stage.name, seed: 0, stage: true };
     this.inkMax = this.ink = stage.ink;
     this.finaleAt = Infinity;
@@ -3413,6 +5183,34 @@ class Game {
     return clamp((1 - this.timeScale) / (1 - this.tier.slow), 0, 1);
   }
 
+  get freeInk() {
+    return this.finale || this.freeze > 0;
+  }
+
+  _gainQi(n, cast) {
+    if (cast.beast || !n) return;
+    const gain = n * this.tier.qiMult * (this.finale ? 2 : 1);
+    this.qi = Math.min(QI_MAX, Math.round((this.qi + gain) * 100) / 100);
+  }
+
+  arm(kind = 'auto', debug = false) {
+    if (this.phase !== 'play' || this.endAt != null || this.stroke || this.armed || this.stageState?.used || this.stageState?.result) return false;
+    if (kind !== 'auto' && !Object.hasOwn(BEASTS, kind)) return false;
+    if (kind === 'auto') {
+      if (this.qi < QI_MAX && !debug) return false;
+      if (!this.freeSummons) this.qi = 0;
+    } else if (!debug && (!this.charms.includes(kind) || this.usedCharms.has(kind))) return false;
+    this.armed = kind;
+    this.armedCharm = kind !== 'auto' && !debug;
+    this.sound.gong();
+    this.ui.hud(this);
+    return true;
+  }
+
+  _penBeast() {
+    return this.armed === 'auto' ? beastFor(this.stroke.pinned.map((f) => f.def.element)) : this.armed;
+  }
+
   /* ---------------------------------------------------------------- pen */
 
   penDown(gx, gy, t) {
@@ -3423,7 +5221,7 @@ class Game {
         this.ui.popup('一阵只有一笔', gx, gy - 10, 'warn');
         return false;
       }
-    } else if (!this.finale && this.ink < 6) {
+    } else if (!this.freeInk && this.ink < 6) {
       this.ui.popup('墨不够', gx, gy - 10, 'warn');
       return false;
     }
@@ -3431,7 +5229,7 @@ class Game {
     this.stroke = { raw: [{ x: toCelX(x), y: toCelY(y), t }], pts: [{ x, y }], pinned: [], start: performance.now(), last: t };
     this.sound.focus();
     this._penSegment(x, y, x, y);
-    return true;
+    return !!this.stroke;
   }
 
   penMove(samples) {
@@ -3446,9 +5244,9 @@ class Game {
       s.pts.push({ x, y });
       s.raw.push({ x: toCelX(x), y: toCelY(y), t: Math.max(s.last, p.t) });
       s.last = Math.max(s.last, p.t);
-      if (!this.finale) this.ink -= (len / 2) * this.tier.ink.perPx;
+      if (!this.freeInk) this.ink -= (len / 2) * this.tier.ink.perPx;
       this._penSegment(last.x, last.y, x, y);
-      if (this.stroke === s && !this.finale && this.ink <= 0) {
+      if (this.stroke === s && !this.freeInk && this.ink <= 0) {
         this.ink = 0;
         this.penUp(true);
         return;
@@ -3468,6 +5266,7 @@ class Game {
     const s = this.stroke;
     for (const f of this.fruits) {
       if (f.state !== 'live') continue;
+      if (this.freeze > 0 && (f.def.hazard || f.def.spiky)) continue;
       if (f.def.vine) {
         const [x0, y0, x1, y1] = vineEnds(f);
         const dv = segSegDist(ax, ay, bx, by, x0, y0, x1, y1);
@@ -3489,16 +5288,16 @@ class Game {
         if (d < f.def.r + 12) f.bristle = 0.35;
         continue;
       }
-      if (d < f.def.r + 1.5) {
+      if (d < f.def.r + 1.5 + this.tier.pinPad) {
         f.state = 'pinned';
         f.saved = { vx: f.vx, vy: f.vy };
         f.order = s.pinned.length + 1;
         s.pinned.push(f);
         this.sound.tick(f.order, this._pan(f.x));
         this.ui.buzz(6);
-        this.ui.penCount(s.pinned.length, bx, by);
       }
     }
+    this.ui.penCount(s.pinned.length, bx, by, this._penBeast());
   }
 
   _pan(x) {
@@ -3515,9 +5314,9 @@ class Game {
     const skill = buildSkill(
       s.raw,
       pinned.map((f) => ({ id: f.id, element: f.def.element, cx: toCelX(f.x), cy: toCelY(f.y) })),
-      field
+      this.armed ? [] : field // the beast takes the pinned elements and performs its own capture
     );
-    this.inkGhosts.push({ pts: s.pts, life: 0.32, max: 0.32 });
+    this.inkGhosts.push({ pts: s.pts, life: 0.32, max: 0.32, gold: !!this.armed });
     if (!skill) {
       for (const f of pinned) this._unpin(f);
       return; // a tap is not a stroke (in 破阵 it doesn't use up the one stroke either)
@@ -3549,8 +5348,11 @@ class Game {
       f.state = 'held';
       f.owner = cast;
     }
-    const byId = new Map(this.fruits.map((f) => [f.id, f]));
-    if (skill.capture) {
+    if (this.armed) {
+      const kind = this.armed === 'auto' ? beastFor(skill.element?.leaves) : this.armed;
+      this._summon(cast, kind, s);
+    } else if (skill.capture) {
+      const byId = new Map(this.fruits.map((f) => [f.id, f]));
       const target = { x: toGameX(skill.capture.center.x), y: toGameY(skill.capture.center.y) };
       skill.capture.ids.forEach((id, k) => {
         const f = byId.get(id);
@@ -3566,7 +5368,7 @@ class Game {
     this.stats.casts++;
     if (skill.chain > 0) this.coach = false;
     this.stats.shapes[skill.kind] = (this.stats.shapes[skill.kind] ?? 0) + 1;
-    if (skill.chain >= 5) this.drama = 0.55;
+    if (skill.chain >= 5) this.drama = Math.max(this.drama, 0.55);
 
     // element discovery (炼成图鉴)
     let fresh = false;
@@ -3581,9 +5383,9 @@ class Game {
     }
     // the stroke's own dry sound + its element layer
     this.sound.release(this._pan(cast.center.x));
-    this.sound.stroke(skill.body, skill.engineElement);
+    this.sound.stroke(skill.body, cast.skill.engineElement);
     const special = skill.kind !== 'arc' || skill.tempo !== 'mid';
-    if (skill.chain >= 2 || special || fresh || this.mode === 'stage') {
+    if (!cast.beast && (skill.chain >= 2 || special || fresh || this.mode === 'stage')) {
       this.ui.skillBanner({
         name: skill.name,
         chain: skill.chain,
@@ -3596,6 +5398,102 @@ class Game {
     }
     if (fresh) this.sound.chime('fusion');
     this.ui.onCast?.(skill);
+  }
+
+  _summon(c, kind, stroke) {
+    const spendCharm = this.armedCharm && !this.freeSummons;
+    Object.assign(c, beastPowers(kind));
+    c.skill = { ...c.skill, name: BEASTS[kind].title, engineElement: beastElement(kind, this.beastTheme) };
+    c.beast = createBeast(this, c, kind, stroke, this.beastTheme);
+    if (spendCharm) this.usedCharms.add(kind);
+    this.armed = null;
+    this.armedCharm = false;
+    if (kind === 'tiger') c.ms = -TIGER_DELAY;
+    this.drama = this.cinema = 1.15;
+    this.cinemaColor = BEASTS[kind].colors[0];
+    this.shake += 2;
+    this.stats.beasts[kind] = (this.stats.beasts[kind] ?? 0) + 1;
+    const fresh = !this.beastBook.has(kind);
+    if (fresh) {
+      this.beastBook.add(kind);
+      this.stats.newBeasts.push(kind);
+      this.sound.stamp();
+    }
+    this.sound.gong();
+    if (kind !== 'tiger') this.sound.dragon(kind);
+    this.ui.beast(kind, fresh, spendCharm);
+  }
+
+  _beastHazard(f, action) {
+    if (f.state !== 'live' || action === '冰裂') return;
+    f.state = 'cut';
+    this._burstHazard(f, 0.85);
+    this.ui.popup(action, f.x, f.y - 12, 'bonus');
+  }
+
+  _beastCut(f, c, angle) {
+    if (f.immune !== c) this._cut(f, c, angle);
+  }
+
+  _beastBreath(dragon) {
+    this.sound.burn(this._pan(dragon.head.x));
+    this.shake += 2;
+  }
+
+  _beastRoar(tiger) {
+    this.sound.tiger();
+    this.shake += 6;
+    this.ui.buzz([24, 24, 60]);
+    this.rings.push({ ...tiger.origin, r0: 7, r1: W, life: 0.55, max: 0.55, color: tiger.pal.ring });
+    for (const f of this.fruits) {
+      if (f.state !== 'live') continue;
+      if (f.def.hazard) this._beastHazard(f, '退');
+      else if (f.hover) f.roarLift = 0.48;
+      else if (!f.rise) {
+        f.vy = Math.min(-65, f.vy - 85);
+        if (!f.g) f.g = 250;
+      }
+    }
+  }
+
+  _beastCoil(dragon, center) {
+    const c = dragon.c;
+    if (c.coil) return; // the twins squeeze and freeze together
+    c.coil = { ...center, elapsed: 0, fruits: [] };
+    for (const f of this.fruits) {
+      if (f.def.hazard || f.immune === c || f.pull || (f.state !== 'live' && !(f.state === 'held' && f.owner === c))) continue;
+      if (Math.hypot(f.x - center.x, f.y - center.y) > center.r + f.def.r * 0.5) continue;
+      f.state = 'held';
+      f.owner = c;
+      f.pull = { x0: f.x, y0: f.y };
+      c.coil.fruits.push(f);
+    }
+    this.rings.push({ ...center, r0: center.r, r1: 2, life: 0.24, max: 0.24, color: '#bff6ff' });
+  }
+
+  _updateBeast(c, dt) {
+    c.beast.update(dt);
+    if (c.beast.kind === 'tiger' && c.ms >= 0 && c.ms < CAST_END_MS) {
+      c.cel.render(castState(c.skill, c.ms));
+      this._hitCel(c.cel, c);
+    }
+    const coil = c.coil;
+    if (coil && !coil.finished) {
+      coil.elapsed += dt;
+      const k = Math.min(1, coil.elapsed / 0.22);
+      for (const f of coil.fruits) {
+        f.x = lerp(f.pull.x0, coil.x, k);
+        f.y = lerp(f.pull.y0, coil.y, k);
+        if (k === 1) this._beastCut(f, c, 0);
+      }
+      if (k === 1) {
+        coil.finished = true;
+        this.freeze = 3;
+        this.sound.freeze();
+        this.ui.popup('冰封三秒', coil.x, coil.y - 14, 'bonus');
+      }
+    }
+    if (c.beast.done && (!coil || coil.finished)) this._finishCast(c);
   }
 
   _center(pts) {
@@ -3670,6 +5568,10 @@ class Game {
 
   _updateCast(c, dt) {
     c.ms += dt * 1000;
+    if (c.beast) {
+      this._updateBeast(c, dt);
+      return;
+    }
     const state = c.dud ? { body: c.skill.renderBody, timeMs: c.ms, element: c.skill.engineElement, traits: c.skill.traits } : castState(c.skill, c.ms);
     c.cel.render(state);
     if (c.dud) {
@@ -3690,13 +5592,7 @@ class Game {
       this.sound.sparkle();
     }
     // whatever the engine actually drew is the hitbox
-    for (const f of this.fruits) {
-      if (f.state === 'cut' || f.def.hazard || f.pull || f.immune === c) continue;
-      if (f.state === 'pinned') continue; // belongs to the stroke being drawn
-      if (f.state === 'held' && f.owner !== c) continue;
-      const lit = c.cel.countLit(toCelX(f.x), toCelY(f.y), f.def.r / 2);
-      if (lit >= 2) this._cut(f, c, cutAngle(sk, toCelX(f.x), toCelY(f.y)));
-    }
+    this._hitCel(c.cel, c);
     // pinned fruit is always cut once the blade has passed it
     for (const m of sk.marked) {
       const f = this._byId(m.id);
@@ -3758,6 +5654,14 @@ class Game {
     if (c.ms >= CAST_END_MS) this._finishCast(c);
   }
 
+  _hitCel(cel, c) {
+    for (const f of this.fruits) {
+      if (f.def.hazard || f.pull || f.immune === c || (f.state !== 'live' && !(f.state === 'held' && f.owner === c))) continue;
+      const x = toCelX(f.x), y = toCelY(f.y);
+      if (cel.countLit(x, y, f.def.r / 2) >= 2) this._cut(f, c, cutAngle(c.skill, x, y));
+    }
+  }
+
   _boltPath(x0, y0, x1, y1) {
     const pts = [{ x: x0, y: y0 }];
     const n = 6;
@@ -3780,10 +5684,19 @@ class Game {
     this.ui.buzz(24);
   }
 
-  _bonus(c, label, pts, x, y) {
-    const add = pts * (this.finale ? 2 : 1);
+  _award(c, points) {
+    // Carry hundredths between hits so the mirror discounts the whole score,
+    // including bonuses, even across a chain of small fruit.
+    const cents = Math.round(points * this.tier.scoreMult * 100) + this.scoreRemainder;
+    const add = Math.round(cents / 100);
+    this.scoreRemainder = cents - add * 100;
     this.score += add;
     if (c) c.score += add;
+    return add;
+  }
+
+  _bonus(c, label, pts, x, y) {
+    const add = this._award(c, pts * (this.finale ? 2 : 1));
     this.stats.bonuses += add;
     this.ui.popup(`${label} +${add}`, x, y, 'bonus');
   }
@@ -3793,8 +5706,8 @@ class Game {
     const sk = c.skill;
     // anything still waiting on this cast is cut now (rare: the blade collapsed early)
     for (const f of this.fruits) if (f.owner === c && f.state === 'held') this._cut(f, c, 0);
-    if (sk.kind === 'thrust' && c.cuts >= 3) this._bonus(c, '糖葫芦！', 80, c.center.x, c.center.y - 18);
-    if (sk.capture && c.captured >= 1 && c.cuts >= 3) this._bonus(c, sk.kind === 'wheel' ? '榨汁！' : '漩涡！', 80, c.target.x, c.target.y - 20);
+    if (!c.beast && sk.kind === 'thrust' && c.cuts >= 3) this._bonus(c, '糖葫芦！', 80, c.center.x, c.center.y - 18);
+    if (c.captured >= 1 && c.cuts >= 3) this._bonus(c, sk.kind === 'wheel' ? '榨汁！' : '漩涡！', 80, c.target.x, c.target.y - 20);
     const cleared = c.onScreen.size >= 4 && [...c.onScreen].every((id) => {
       const f = this._byId(id);
       return !f || f.state === 'cut';
@@ -3806,11 +5719,12 @@ class Game {
       this.stats.maxMult = Math.max(this.stats.maxMult, this.multiplier);
     }
     this.stats.bestChain = Math.max(this.stats.bestChain, c.cuts);
+    if (c.cuts >= 5) this._gainQi(this.tier.qi.chain, c);
     if (c.cuts >= 2) this.ui.chainResult(c.cuts, c.score, c.center.x, c.center.y);
     // 草: a big, clean stroke mends a heart (回心)
     if (this.mode === 'daily' && this.tier.regenAt && c.cuts >= this.tier.regenAt && this.endAt == null) this._gainHeart(c.center.x, c.center.y - 30);
     if (!this.best || c.cuts > this.best.chain || (c.cuts === this.best.chain && c.score > this.best.score)) {
-      this.best = { chain: c.cuts, score: c.score, name: sk.name, kind: sk.kind, tempo: sk.tempo, body: sk.body, renderBody: sk.renderBody, element: sk.element, engineElement: sk.engineElement, traits: sk.traits, impactMs: sk.impactMs };
+      this.best = { chain: c.cuts, score: c.score, name: sk.name, kind: sk.kind, tempo: sk.tempo, body: sk.body, renderBody: sk.renderBody, element: sk.element, engineElement: sk.engineElement, traits: sk.traits, impactMs: sk.impactMs, beast: c.beast?.kind, theme: this.beastTheme };
     }
     if (this.mode === 'stage' && !this.stageState.result) this.stageState.evalAt = this.realT + 0.35;
   }
@@ -3857,10 +5771,14 @@ class Game {
     c.cuts++;
     const i = c.cuts;
     const mult = this.multiplier * (this.finale ? 2 : 1);
-    const pts = (f.def.points + 10 * (i - 1)) * mult;
-    this.score += pts;
-    c.score += pts;
+    const pts = this._award(c, (f.def.points + 10 * (i - 1)) * mult);
     this.stats.cut++;
+    this._gainQi(f.def.peach ? this.tier.qi.peach : this.tier.qi.cut, c);
+    if (f.def.peach) {
+      this.stats.peaches++;
+      this.sound.juiceDrop();
+      this.ui.popup('仙桃 +8汁', f.x, f.y - 16, 'bonus');
+    }
     this._burst(f, angle, 1 + Math.min(1, i * 0.08) + (f.def.bunch ? 0.6 : 0));
     this.sound.cut(i, this._pan(f.x), f.def.r > 10 ? 1.25 : f.def.r < 8 ? 0.8 : 1);
     if (f.def.shell) this.sound.coconut(this._pan(f.x));
@@ -3892,6 +5810,7 @@ class Game {
   }
 
   _crack(f, c) {
+    this._wrong(c, f);
     f.cracked = true;
     this._free(f, c);
     this.stats.cracks++;
@@ -3907,6 +5826,7 @@ class Game {
   }
 
   _shatter(f, c) {
+    this._wrong(c, f);
     f.iced = false;
     this._free(f, c);
     this.stats.shatters++;
@@ -3929,6 +5849,7 @@ class Game {
   }
 
   _split(f, c, angle) {
+    this._wrong(c, f);
     f.state = 'cut';
     f.owner = null;
     this.stats.splits++;
@@ -3959,11 +5880,22 @@ class Game {
     this.ui.hint('bunch');
   }
 
-  /** A right answer: bonus, 对症图谱, and in 草 a sip of ink. */
+  _wrong(c, f) {
+    const cost = this.tier.wrong;
+    if (!cost || c.beast || this.finale || this.endAt != null) return;
+    if (cost.ink) {
+      this.ink = Math.max(0, this.ink - cost.ink);
+      this.ui.popup(`溅墨 −${cost.ink}`, f.x, f.y + 12, 'warn');
+    }
+    if (cost.heart) this._loseHeart('答错', f.x, f.y + 12, cost.heart);
+  }
+
+  /** A right answer: bonus, 对症图谱, 神气 and the tier's ink reward. */
   _counter(c, key, f) {
     const k = COUNTERS[key];
     this._bonus(c, k.label, k.pts, f.x, f.y - f.def.r - 14);
     this.stats.counters[key] = (this.stats.counters[key] ?? 0) + 1;
+    this._gainQi(this.tier.qi.counter, c);
     if (this.tier.counterInk && !this.finale) this.ink = Math.min(this.inkMax, this.ink + this.tier.counterInk);
     if (!this.known.has(key)) {
       this.known.add(key);
@@ -4107,9 +6039,15 @@ class Game {
     const k = 1 - Math.exp(-realDt / (target < this.timeScale ? 0.06 : 0.14));
     this.timeScale += (target - this.timeScale) * k;
     this.drama = Math.max(0, this.drama - realDt);
+    this.cinema = Math.max(0, this.cinema - realDt);
     this.lockout = Math.max(0, this.lockout - realDt);
     this.sound.setSlow(this.bullet);
-    const wdt = dt * this.timeScale;
+    const frozenFor = Math.min(realDt, this.freeze);
+    if (frozenFor) {
+      this.freeze -= frozenFor;
+      if (!this.freeze) this.sound.thaw();
+    }
+    const wdt = Math.max(0, dt - frozenFor) * this.timeScale;
     if (this.endAt == null) this.worldT += wdt;
 
     if (this.mode === 'daily' && !this.finale && this.worldT >= this.finaleAt && this.endAt == null) this._startFinale();
@@ -4119,8 +6057,8 @@ class Game {
 
     // pen: ink drains while held, regenerates when lifted
     if (this.stroke) {
-      if (!this.finale) {
-        this.ink -= realDt * this.tier.ink.perSec;
+      if (!this.freeInk) {
+        this.ink -= (realDt - frozenFor) * this.tier.ink.perSec;
         if (this.ink <= 0) {
           this.ink = 0;
           this.penUp(true);
@@ -4128,6 +6066,7 @@ class Game {
       }
       if (this.stroke && performance.now() - this.stroke.start > this.tier.maxStrokeMs) this.penUp(true);
     } else if (this.finale) this.ink = this.inkMax;
+    else if (this.ink < this.tier.ink.trickleBelow) this.ink = Math.min(this.tier.ink.trickleBelow, this.ink + realDt * this.tier.ink.trickle);
     else this.ink = Math.min(this.inkMax, this.ink + realDt * this.tier.ink.regen);
 
     // fruit
@@ -4154,6 +6093,10 @@ class Game {
           f.vx = 0;
         } else {
           f.y = f.hy + Math.sin(this.worldT * 2.1 + f.phase) * 1.3;
+          if (f.roarLift > 0) {
+            f.roarLift = Math.max(0, f.roarLift - wdt);
+            f.y -= 6 * Math.sin(Math.PI * f.roarLift / 0.48);
+          }
           continue;
         }
       }
@@ -4170,7 +6113,7 @@ class Game {
             this.stageState.lost++;
             if (!this.stageState.used) this._stageEnd(false, 'fall', 0.2);
           }
-        } else if (!f.def.hazard && !f.def.spiky && !f.def.single && !f.rain && !this.finale && this.endAt == null) this._miss(f);
+        } else if (!f.def.hazard && !f.def.spiky && !f.def.single && !f.def.peach && !f.rain && !this.finale && this.endAt == null) this._miss(f);
       }
     }
     this.fruits = this.fruits.filter((f) => f.state !== 'gone' && !(f.state === 'cut' && f.flash <= 0));
@@ -4188,8 +6131,8 @@ class Game {
     }
     this.halves = this.halves.filter((h) => h.y < H + 40);
     for (const d of this.drops) {
-      d.vy += 300 * wdt;
-      d.vx *= 1 - 0.8 * wdt;
+      d.vy += (d.g ?? 300) * wdt;
+      d.vx *= 1 - (d.drag ?? 0.8) * wdt;
       d.x += d.vx * wdt;
       d.y += d.vy * wdt;
       d.life -= wdt;
@@ -4345,7 +6288,9 @@ class Game {
     const left = this.fruits.filter((f) => f.state !== 'cut' && f.state !== 'gone' && !f.def.hazard);
     for (const f of left) f.relief = 1.2;
     const missing = left.length + st.lost;
-    this._stageEnd(!missing, missing ? 'left' : 'clear', missing ? 0.9 : 1.1);
+    const needsBeast = this.stage.beast && !this.stats.beasts[this.stage.beast];
+    const clear = !missing && !needsBeast;
+    this._stageEnd(clear, needsBeast ? 'beast' : missing ? 'left' : 'clear', clear ? 1.1 : 0.9);
   }
 
   stageResult() {
@@ -4427,11 +6372,20 @@ class Game {
 
     if (this.coach && !this.stroke && !neg) this._coach();
     if (this.ghost && this.mode === 'stage' && !this.stroke && !this.stageState?.used && !neg) this._ghost();
-    if (this.stroke) this._ink(this.stroke.pts, 1, false);
-    for (const g of this.inkGhosts) this._ink(g.pts, g.life / g.max, g.broken);
+    if (this.stroke) this._ink(this.stroke.pts, 1, false, !!this.armed);
+    for (const g of this.inkGhosts) this._ink(g.pts, g.life / g.max, g.broken, g.gold);
 
     ctx.imageSmoothingEnabled = false;
-    for (const c of this.casts) ctx.drawImage(c.cel.canvas, CEL_OX, 0, 256, 256);
+    this.beastLayer.begin();
+    for (const c of this.casts) {
+      if (!c.beast || (c.beast.kind === 'tiger' && c.ms >= 0 && c.ms < CAST_END_MS)) ctx.drawImage(c.cel.canvas, CEL_OX, 0, 256, 256);
+      if (c.beast) {
+        c.beast.drawCels?.(ctx, CEL_OX);
+        c.beast.drawBody(this.beastLayer, this.frame);
+      }
+    }
+    this.beastLayer.end(ctx);
+    for (const c of this.casts) c.beast?.drawTop(ctx, this.frame);
 
     for (const b of this.bolts) {
       const a = b.life / b.max;
@@ -4471,6 +6425,24 @@ class Game {
     ctx.globalAlpha = 0.55 + 0.45 * bt;
     ctx.drawImage(this.vignette, 0, 0);
     ctx.globalAlpha = 1;
+    if (this.cinema > 0) {
+      const k = Math.min(1, this.cinema * 4, (1.15 - this.cinema) * 10);
+      ctx.globalAlpha = k * 0.1;
+      ctx.fillStyle = this.cinemaColor;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#08070e';
+      const h = Math.round(11 * k);
+      ctx.fillRect(0, 0, W, h);
+      ctx.fillRect(0, H - h, W, h);
+    }
+    if (this.freeze > 0) {
+      ctx.globalAlpha = Math.min(1, this.freeze * 3);
+      ctx.fillStyle = 'rgba(120,210,255,0.1)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(frostFrame(), 0, 0);
+      ctx.globalAlpha = 1;
+    }
     if (this.flashRed > 0) {
       ctx.fillStyle = `rgba(255,40,70,${(0.28 * this.flashRed).toFixed(3)})`;
       ctx.fillRect(0, 0, W, H);
@@ -4609,12 +6581,14 @@ class Game {
     }
   }
 
-  _ink(pts, alpha, broken) {
+  _ink(pts, alpha, broken, gold) {
     if (!pts.length) return;
     const ctx = this.ctx;
+    const skin = gold ? PEN_SKINS['pen-gold'] : this.penSkin;
     const line = (size, color) => {
       ctx.fillStyle = color;
       for (let i = 0; i < pts.length; i++) {
+        if (skin.neon && !broken) ctx.fillStyle = `hsla(${(this.frame * 4 + i * 7) % 360},100%,${size === 1 ? 78 : 55}%,${alpha * (size === 1 ? 1 : 0.5)})`;
         const a = pts[Math.max(0, i - 1)], b = pts[i];
         let x0 = Math.round(a.x), y0 = Math.round(a.y);
         const x1 = Math.round(b.x), y1 = Math.round(b.y);
@@ -4636,16 +6610,27 @@ class Game {
         }
       }
     };
-    line(3, broken ? `rgba(255,60,90,${(0.35 * alpha).toFixed(3)})` : `rgba(110,220,255,${(0.28 * alpha).toFixed(3)})`);
-    line(1, broken ? `rgba(255,190,200,${alpha.toFixed(3)})` : `rgba(255,248,232,${alpha.toFixed(3)})`);
+    line(3, `rgba(${broken ? '255,60,90' : skin.glow ?? skin.core},${0.35 * alpha})`);
+    line(1, `rgba(${broken ? '255,190,200' : skin.core},${alpha})`);
     if (alpha >= 1) {
       const t = pts[pts.length - 1];
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = skin.tip;
       ctx.fillRect(Math.round(t.x) - 1, Math.round(t.y) - 1, 3, 3);
     }
   }
 
   /* -------------------------------------------------------------- debug */
+
+  summon(kind) {
+    if (!Object.hasOwn(BEASTS, kind) || this.phase !== 'play' || this.stroke || this.endAt != null || this.stageState?.used || this.stageState?.result) return false;
+    if (!this.armed && !this.arm(kind, true)) return false;
+    if (this.armed !== kind && this.armed !== 'auto') return false;
+    this.armed = kind;
+    const pts = [{ x: 21, y: 152 }, { x: 68, y: 127 }, { x: 117, y: 109 }];
+    const raw = pts.map((p, i) => ({ x: toCelX(p.x), y: toCelY(p.y), t: i * 150 }));
+    this._release({ pts, raw, pinned: [] }, false);
+    return true;
+  }
 
   snapshot() {
     return {
@@ -4659,6 +6644,8 @@ class Game {
       multiplier: this.multiplier,
       ink: +this.ink.toFixed(1),
       inkMax: this.inkMax,
+      qi: +this.qi.toFixed(2), armed: this.armed, freeze: +this.freeze.toFixed(3),
+      gear: this.tier.gear ?? null, charms: [...this.charms], usedCharms: [...this.usedCharms],
       hearts: this.hearts,
       maxHearts: this.maxHearts,
       collapsed: this.collapsed,
@@ -4666,7 +6653,7 @@ class Game {
       finaleAt: this.finaleAt,
       lockout: +this.lockout.toFixed(2),
       stroke: this.stroke ? { pinned: this.stroke.pinned.length, points: this.stroke.pts.length } : null,
-      casts: this.casts.map((c) => ({ dud: !!c.dud, ms: Math.round(c.ms), cuts: c.cuts, lit: c.cel.lit, kind: c.skill.kind, name: c.skill.name, fire: !!c.fire, heavy: !!c.heavy, loopy: !!c.loopy })),
+      casts: this.casts.map((c) => ({ dud: !!c.dud, ms: Math.round(c.ms), cuts: c.cuts, lit: c.cel.lit, kind: c.skill.kind, beast: c.beast?.kind, name: c.skill.name, fire: !!c.fire, heavy: !!c.heavy, loopy: !!c.loopy })),
       fruits: this.fruits.map((f) => ({ id: f.id, type: f.def.id, x: +f.x.toFixed(1), y: +f.y.toFixed(1), r: f.def.r, state: f.state, hazard: !!f.def.hazard, iced: !!f.iced, cracked: !!f.cracked, ...(f.def.vine ? { ang: +f.ang.toFixed(3), len: f.len } : {}) })),
       stats: { ...this.stats },
       stage: this.stageState ? { id: this.stage.id, used: this.stageState.used, result: this.stageState.result } : null,
@@ -5278,6 +7265,25 @@ const SYNTH = {
       ph += (2 * Math.PI * (70 + 50 * Math.exp(-t * 20))) / SR;
       return Math.tanh(Math.sin(ph) * 2.2) * Math.exp(-t * 9);
     }, 0.85);
+  },
+  dragon() {
+    const r = rng(0xd620), air = svf();
+    let phase = 0;
+    return render(1.05, (_, t) => {
+      const pitch = (115 + 235 * Math.sin(Math.PI * t / 1.05)) * (1 + 0.045 * Math.sin(t * 51));
+      phase += 2 * Math.PI * pitch / SR;
+      const voice = Math.sin(phase) + 0.42 * Math.sin(phase * 2.01) + 0.28 * Math.sin(phase * 3);
+      return (voice + 0.65 * air(r() * 2 - 1, pitch * 4, 0.7).bp) * Math.min(1, t * 9) * (1 - t / 1.05);
+    });
+  },
+  tiger() {
+    const r = rng(0x7601), throat = svf();
+    let phase = 0;
+    return render(0.92, (_, t) => {
+      phase += 2 * Math.PI * (48 + 58 * Math.exp(-4 * t)) / SR;
+      const growl = throat((r() * 2 - 1) * (0.65 + 0.35 * Math.sin(t * 164)), 520 + 680 * Math.exp(-t * 3), 0.65).bp;
+      return (Math.tanh(3 * Math.sin(phase)) * 0.55 + growl * 2.4) * Math.min(1, 20 * t) * Math.exp(-t * 3.1);
+    });
   }
 };
 
@@ -5353,7 +7359,7 @@ class Sound {
     const B = this.buffers;
     B.chop = [0, 1, 2].map((v) => toBuffer(ctx, SYNTH.chop(v)));
     B.squelch = [0, 1, 2].map((v) => toBuffer(ctx, SYNTH.squelch(v)));
-    for (const k of ['ouch', 'zap', 'boom', 'splash', 'plop', 'noise', 'shing', 'focus', 'crack', 'shatter', 'melt', 'thud']) B[k] = toBuffer(ctx, SYNTH[k]());
+    for (const k of ['ouch', 'zap', 'boom', 'splash', 'plop', 'noise', 'shing', 'focus', 'crack', 'shatter', 'melt', 'thud', 'dragon', 'tiger']) B[k] = toBuffer(ctx, SYNTH[k]());
   }
 
   setMuted(m) {
@@ -5439,6 +7445,36 @@ class Sound {
   }
   juice(pan = 0) {
     this._play(this.buffers.splash, { gain: 0.75, pan });
+  }
+  gong() {
+    [132, 204, 317, 478, 737].forEach((hz, i) => this._tone(hz, { type: 'sine', gain: 0.23 / (1 + i * 0.6), attack: 0.007, decay: 0.95 - i * 0.14 }));
+  }
+  dragon(kind) {
+    this._play(this.buffers.dragon, { gain: 0.8, rate: kind === 'ice' ? 1.28 : 0.9 });
+    if (kind === 'twin') this._play(this.buffers.dragon, { gain: 0.46, rate: 1.28, when: 0.14 });
+  }
+  tiger() {
+    this._play(this.buffers.tiger, { gain: 1.05 });
+    this._play(this.buffers.boom, { gain: 0.45 });
+  }
+  burn(pan = 0) {
+    this._play(this.buffers.melt, { gain: 0.85, rate: 0.65, pan });
+    this._play(this.buffers.zap, { gain: 0.35, rate: 0.55, pan, when: 0.1 });
+  }
+  freeze() {
+    this.shatter();
+    [1046, 1568, 2093].forEach((hz, i) => this._tone(hz, { type: 'sine', gain: 0.1, attack: 0.07, decay: 0.9, when: i * 0.05 }));
+  }
+  thaw() {
+    this._play(this.buffers.shatter, { gain: 0.32, rate: 0.7 });
+    [0, 1, 2].forEach((i) => this._play(this.buffers.plop, { gain: 0.25, rate: 1.5 - i * 0.22, when: i * 0.09 }));
+  }
+  juiceDrop() {
+    [1.1, 1.6, 2.1].forEach((rate, i) => this._play(this.buffers.plop, { gain: 0.54, rate, when: i * 0.055 }));
+  }
+  stamp() {
+    this._play(this.buffers.thud, { gain: 0.6, rate: 1.3 });
+    this._play(this.buffers.crack, { gain: 0.54, rate: 0.9 });
   }
   miss(pan = 0, gain = 0.45) {
     this._play(this.buffers.plop, { gain, pan });
@@ -5675,6 +7711,14 @@ class Sound {
       this._noise(t + eighth / 2, { gain: 0.018, decay: 0.025 });
       if (pos === 7) this._kick(t, 0.1);
     }
+    if (feel === 'ku' && (pos === 1 || pos === 5)) {
+      this._voice(chord.notes[1] * 2, t, { type: 'triangle', gain: 0.07, decay: 0.09 });
+      this._noise(t, { freq: 900, type: 'bandpass', gain: 0.06, decay: 0.05 });
+    }
+    if (feel === 'shen') {
+      if (pos % 2 === 0) this._kick(t + eighth * 0.5, pos === 6 ? 0.18 : 0.09);
+      this._voice(chord.notes[pos % 4] * 0.5, t, { type: 'triangle', gain: 0.08, decay: eighth * 0.7 });
+    }
     if (r() < 0.34) {
       const pick = MELODY[Math.floor(r() * 6) + (r() < 0.3 ? 3 : 0)];
       this._voice(pick, t, { type: 'triangle', gain: 0.045, decay: 0.55 });
@@ -5822,6 +7866,13 @@ const { encodeShare } = __req("share.js");
 const { STROKE_PATCH } = __req("dsp.js");
 const { TRAIT_BY_ID } = __req("catalog.js");
 const { TIERS } = __req("fruit/tiers.js");
+const { BEASTS, beastIcon } = __req("fruit/beasts.js");
+
+const SEAL_COLORS = {
+  kai: ['#2f8f7a', '#fff4e6'], xing: ['#e8412f', '#fff4e6'], cao: ['#17131f', '#ff5a6e'],
+  ku: ['#685640', '#fff4d9'], shen: ['#35223a', '#ffd166']
+};
+const beastLine = (s) => Object.entries(s.beasts ?? {}).map(([id, n]) => BEASTS[id].name + '×' + n).join(' · ');
 
 const RANKS = [
   [0, '削皮学徒'],
@@ -5842,7 +7893,7 @@ function badgesOf(r) {
   const s = r.stats;
   const out = [];
   if (s.bestChain >= 6) out.push(`一笔${s.bestChain}连`);
-  if (r.tier === 'cao' && r.maxHearts && r.collapsed == null) out.push('狂草不碎');
+  if (r.maxHearts && r.collapsed == null) out.push(TIERS[r.tier].name + '不碎');
   if (Object.values(s.counters ?? {}).reduce((a, b) => a + b, 0) >= 8) out.push('对症下刀');
   if ((s.cracks ?? 0) + (s.shatters ?? 0) + (s.splits ?? 0) >= 6) out.push('再来一刀');
   if (s.pricked >= 4) out.push('扎心专业户');
@@ -5900,23 +7951,22 @@ function makeCard(result) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f1ece2';
   ctx.font = font(900, 40);
-  ctx.fillText('一笔成汁', 128, 66);
+  ctx.fillText('一笔成汁 v3', 128, 66);
   const tier = TIERS[result.tier] ?? TIERS.xing;
   ctx.fillStyle = '#b8aec6';
   ctx.font = font(500, 20);
-  ctx.fillText(`${tier.glyph}·${tier.name} · ${result.seed.random ? '随机果阵' : '今日果阵'} ${result.seed.label} · 本局战报`, 130, 102);
+  ctx.fillText(`${tier.glyph}·${tier.name} · ${result.seed.random ? '随机果阵' : '今日果阵'} ${result.seed.label}`, 130, 102, 290);
   // the tier seal, top right
   ctx.save();
   ctx.translate(S - 70, 77);
   ctx.rotate(-0.08);
-  ctx.fillStyle = tier.id === 'kai' ? '#2f8f7a' : tier.id === 'cao' ? '#17131f' : '#e8412f';
+  const [ground, ink] = SEAL_COLORS[tier.id];
+  ctx.fillStyle = ground;
   ctx.fillRect(-30, -30, 60, 60);
-  if (tier.id === 'cao') {
-    ctx.strokeStyle = '#ff5a6e';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(-27, -27, 54, 54);
-  }
-  ctx.fillStyle = tier.id === 'cao' ? '#ff5a6e' : '#fff4e6';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-27, -27, 54, 54);
+  ctx.fillStyle = ink;
   ctx.font = `900 40px "Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -5935,6 +7985,7 @@ function makeCard(result) {
     ctx.lineWidth = 2;
     ctx.strokeRect(66, 150, 408, 408);
     ctx.drawImage(frame, 78, 162, 384, 384);
+    if (best.beast) ctx.drawImage(beastIcon(best.beast, best.theme), 171, 195, 198, 198);
     ctx.textAlign = 'center';
     ctx.fillStyle = best.element ? best.element.colors[1] : '#8ff3ff';
     ctx.font = font(900, best.name.length > 8 ? 34 : 40);
@@ -5956,15 +8007,20 @@ function makeCard(result) {
   const counters = Object.values(s.counters ?? {}).reduce((a, b) => a + b, 0);
   ctx.fillText(`切果 ${s.cut} · 漏果 ${s.missed} · 扎心 ${s.pricked} · 对症 ${counters} · 最高 ×${s.maxMult}`, S / 2, 848);
   const badges = badgesOf(result);
-  const life = result.maxHearts ? (result.collapsed != null ? `心碎收摊 @${Math.floor(result.collapsed)}s` : `心未碎 ${'♥'.repeat(result.hearts)}${'♡'.repeat(result.maxHearts - result.hearts)}`) : '';
+  const life = result.maxHearts ? (result.collapsed != null ? `心碎收摊 @${Math.floor(result.collapsed)}s` : `心未碎 ${result.hearts}/${result.maxHearts}♥`) : '';
   const tail = [life, ...badges].filter(Boolean);
   if (tail.length) {
     ctx.fillStyle = '#9be8ff';
-    ctx.fillText(tail.join(' · '), S / 2, 882);
+    ctx.fillText(tail.join(' · '), S / 2, 882, S - 48);
+  }
+  const beasts = beastLine(s);
+  if (beasts) {
+    ctx.fillStyle = '#ffd58c';
+    ctx.fillText(beasts, S / 2, 680, S - 44);
   }
   ctx.fillStyle = 'rgba(241,236,226,0.45)';
   ctx.font = font(500, 16);
-  ctx.fillText('一笔成技 · 切水果 v2 · 原创 · 晓烨', S / 2, 930);
+  ctx.fillText('一笔成汁 v3 · © 2026 晓烨', S / 2, 930);
   return c;
 }
 
@@ -5973,8 +8029,9 @@ function shareText(result) {
   const tier = TIERS[result.tier] ?? TIERS.xing;
   const tag = `${result.seed.random ? '随机果阵' : `今日果阵${result.seed.label}`}·${tier.glyph}书`;
   const top = b ? `最强一笔「${b.name}」一笔${b.chain}连，` : '';
-  const life = result.maxHearts ? (result.collapsed != null ? `心碎于第${Math.floor(result.collapsed)}秒，` : '三颗心撑到了最后，') : '';
-  return `【一笔成汁】${tag} 我切了 ${result.score} 分！${life}${top}称号「${rankOf(result.score)}」。按住描线、松手成技——你能一笔切几个？`;
+  const life = result.maxHearts ? (result.collapsed != null ? `心碎于第${Math.floor(result.collapsed)}秒，` : `余 ${result.hearts}♥ 通关，`) : '';
+  const beasts = beastLine(result.stats);
+  return `【一笔成汁 v3】${tag} 我切了 ${result.score} 分！${life}${top}${beasts ? '召出' + beasts + '，' : ''}称号「${rankOf(result.score)}」。`;
 }
 
 /** A YBCJ1 share code the 一笔成技 workshop (yibichengji-alpha.html) can import. */
@@ -6005,8 +8062,7 @@ __mods["fruit/stages.js"] = function (__exports, __def) {
 __def("CHAPTERS", () => CHAPTERS);
 __def("STAGES", () => STAGES);
 __def("STAGE_BY_ID", () => STAGE_BY_ID);
-// src/fruit/stages.js — 一笔破阵: twelve one-stroke formations in four chapters.
-// Each chapter teaches one family of answers; the last one mixes them.
+// src/fruit/stages.js — 一笔破阵: fifteen one-stroke formations in five chapters.
 //
 // items:     what rises into place (game pixels, 144 × 256)
 // ink:       the pot of ink for the one stroke (only length costs ink here)
@@ -6019,7 +8075,8 @@ const CHAPTERS = [
   { id: 1, name: '起笔', blurb: '一笔连切 · 绕开仙人掌 · 画圈' },
   { id: 2, name: '笔意', blurb: '折线落雷 · 沉笔开壳 · 整串榨汁' },
   { id: 3, name: '对症', blurb: '以火化冰 · 隔空斩刺梨 · 绕藤' },
-  { id: 4, name: '破阵', blurb: '几道题叠在一阵里' }
+  { id: 4, name: '破阵', blurb: '几道题叠在一阵里' },
+  { id: 5, name: '神兽', blurb: '满神气开阵 · 先点睛，再落笔' }
 ];
 
 const ring = (cx, cy, r, n, a0 = -Math.PI / 2, turns = 1.08) =>
@@ -6230,6 +8287,44 @@ const STAGES = [
       { type: 'prickly', x: 84, y: 132 }
     ],
     solution: { pts: ring(72, 128, 30, 34), ms: 1900 }
+  },
+  {
+    id: 13, chapter: 5, name: '画龙', beast: 'fire',
+    teach: '火龙焚冰',
+    tip: '点右下「睛」，从左下的火龙果起笔，斜向右上穿过两排冰封果。',
+    ink: 85, stars: [0.4, 0.52],
+    items: [
+      { type: 'dragon', x: 23, y: 169 },
+      { type: 'lemon', x: 47, y: 141, ice: true }, { type: 'kiwi', x: 57, y: 154, ice: true },
+      { type: 'kiwi', x: 75, y: 123, ice: true }, { type: 'melon', x: 85, y: 136, ice: true },
+      { type: 'melon', x: 103, y: 105, ice: true }, { type: 'lemon', x: 113, y: 118, ice: true }
+    ],
+    solution: { pts: [[19, 172], [119, 106]], ms: 480 }
+  },
+  {
+    id: 14, chapter: 5, name: '封海', beast: 'ice',
+    teach: '冰龙盘阵',
+    tip: '先点「睛」。在正中蓝莓上画一个小圈，松手让冰龙越过刺墙，榨掉外圈的葡萄。',
+    ink: 62, stars: [0.55, 0.75],
+    items: [
+      { type: 'berry', x: 72, y: 132 },
+      ...[[72, 114], [90, 132], [72, 150], [54, 132]].map(([x, y]) => ({ type: 'cactus', x, y })),
+      ...[[53, 113], [91, 113], [53, 151], [91, 151]].map(([x, y]) => ({ type: 'grapes', x, y }))
+    ],
+    solution: { pts: ring(72, 132, 6, 24), ms: 470 }
+  },
+  {
+    id: 15, chapter: 5, name: '啸山', beast: 'tiger',
+    teach: '虎啸开壳',
+    tip: '先点「睛」，横划过左边的柠檬，在藤前收笔。猛虎会驱藤，三道爪替你开壳。',
+    ink: 55, stars: [0.6, 0.77],
+    items: [
+      { type: 'lemon', x: 27, y: 136 },
+      { type: 'vine', x: 57, y: 136, ang: Math.PI / 2, len: 20 },
+      { type: 'coconut', x: 76, y: 129 }, { type: 'coconut', x: 89, y: 145 },
+      { type: 'coconut', x: 108, y: 126 }, { type: 'coconut', x: 122, y: 142 }
+    ],
+    solution: { pts: [[14, 136], [44, 136]], ms: 260 }
   }
 ];
 
@@ -6862,11 +8957,7 @@ function sceneCanvas(w, h, layout, opts) {
 // ---- fruit/main.js
 __mods["fruit/main.js"] = function (__exports, __def) {
 
-// src/fruit/main.js — 一笔成汁 v2 (一笔成技 × 切水果): screens, input, HUD,
-// floating text, persistence and the debug API used by the smoke test.
-//
-// v2: 书体三档 (楷 · 行 · 草) on the title screen, 一笔破阵 (12 one-stroke
-// stages), 招式表 (moves + 对症下刀), hearts in 草, 对症图谱 next to the 炼成图鉴.
+// 一笔成汁 v3 — screens, input, loadouts, settlement and the local save.
 
 const { Game, STAGE_HOVER } = __req("fruit/game.js");
 const { Sound } = __req("fruit/sound.js");
@@ -6874,7 +8965,9 @@ const { W, H, FRUITS } = __req("fruit/sprites.js");
 const { daySeed, randomSeed, ROUND } = __req("fruit/waves.js");
 const { KINDS, buildSkill, castState, Cel } = __req("fruit/skill.js");
 const { makeCard, shareText, workshopCode, rankOf, badgesOf } = __req("fruit/card.js");
-const { TIERS, TIER_ORDER, COUNTERS, COUNTER_ORDER } = __req("fruit/tiers.js");
+const { TIERS, TIER_ORDER, COUNTERS, COUNTER_ORDER, QI_MAX } = __req("fruit/tiers.js");
+const { BEASTS, BEAST_ORDER, beastIcon } = __req("fruit/beasts.js");
+const { ITEMS, ITEM_BY_ID, SHELVES, SKIN_SLOTS, WELCOME, STAR_BOUNTY, cleanEquip, buy, equip, ownedCount, isEquipped, loadoutFor, juiceFor, veteranGift, BEAST_THEME } = __req("fruit/shop.js");
 const { STAGES, CHAPTERS, STAGE_BY_ID } = __req("fruit/stages.js");
 const { paintTitle, TITLE_W, TITLE_H } = __req("fruit/title-art.js");
 const { sceneCanvas } = __req("fruit/cover-art.js");
@@ -6889,47 +8982,65 @@ const el = {
   inkbar: $('inkbar'), inkFill: $('ink-fill'), inkNum: $('ink-num'),
   title: $('screen-title'), pause: $('screen-pause'), result: $('screen-result'), stages: $('screen-stages'), daily: $('daily'), dex: $('dex'),
   tiers: $('tiers'), tierBlurb: $('tier-blurb'), stagesProgress: $('stages-progress'), chapters: $('chapters'), starsTotal: $('stars-total'),
-  panel: $('stage-panel'), moves: $('moves'),
+  panel: $('stage-panel'), moves: $('moves'), shop: $('screen-shop'), eye: $('btn-dianjing'),
+  qi: $('qi-value'), rites: $('rites'), charms: $('hud-charms'),
   modal: $('modal'), modalImg: $('modal-img'), modalText: $('modal-text'), modalCode: $('modal-code'),
   modalDownload: $('modal-download'), modalOpen: $('modal-open'), toast: $('toast')
 };
 
 /* ------------------------------------------------------------ storage */
 
-const KEY = 'yibichengji.fruit.v2';
-const V1_KEY = 'yibichengji.fruit.v1';
-const store = (() => {
-  let data = { best: {}, top: {}, dex: [], counters: [], stages: {}, stageFails: {}, hints: {}, muted: false, plays: 0, tier: 'xing' };
+const TEST_UNLOCK = false; // replaced only by pack-fruit --test
+const TEST_BALANCE = 999999999;
+const KEY = TEST_UNLOCK ? 'yibichengji.fruit.v3.test' : 'yibichengji.fruit.v3';
+const V2_KEY = 'yibichengji.fruit.v2';
+function readSave(key) {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) data = { ...data, ...JSON.parse(raw) };
-    else {
-      // first v2 launch: carry the v1 炼成图鉴, hints and settings over
-      const v1 = JSON.parse(localStorage.getItem(V1_KEY) ?? 'null');
-      if (v1 && typeof v1 === 'object') {
-        data.dex = Array.isArray(v1.dex) ? v1.dex : [];
-        data.hints = v1.hints && typeof v1.hints === 'object' ? v1.hints : {};
-        data.muted = !!v1.muted;
-        data.plays = Number(v1.plays) || 0;
-        data.v1top = Number(v1.top) || 0;
-      }
-    }
+    const data = JSON.parse(localStorage.getItem(key));
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
   } catch {
-    /* private mode */
+    return null;
   }
-  if (!TIERS[data.tier]) data.tier = 'xing';
-  if (typeof data.top !== 'object' || !data.top) data.top = {};
-  return {
-    data,
-    save() {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(data));
-      } catch {
-        /* ignore */
-      }
+}
+const store = (() => {
+  const saved = readSave(KEY);
+  const v2 = !saved && !TEST_UNLOCK ? readSave(V2_KEY) : null;
+  const data = { best: {}, top: {}, dex: [], counters: [], stages: {}, stageFails: {}, hints: {}, muted: false, plays: 0, tier: 'xing',
+    juice: WELCOME, spent: 0, owned: {}, beasts: [], clears: {}, highestTier: null, ...saved };
+  if (v2) {
+    for (const key of ['best', 'top', 'dex', 'counters', 'stages', 'stageFails', 'hints', 'muted', 'plays', 'tier', 'v1top']) {
+      if (v2[key] != null) data[key] = v2[key];
     }
-  };
+    data.juice += veteranGift(v2);
+  }
+  for (const key of ['best', 'top', 'stages', 'stageFails', 'hints', 'owned', 'clears']) {
+    if (!data[key] || typeof data[key] !== 'object' || Array.isArray(data[key])) data[key] = {};
+  }
+  for (const key of ['dex', 'counters', 'beasts']) if (!Array.isArray(data[key])) data[key] = [];
+  if (!TIER_ORDER.includes(data.tier)) data.tier = 'xing';
+  if (TEST_UNLOCK) {
+    data.juice = TEST_BALANCE;
+    for (const it of ITEMS) data.owned[it.id] = 1;
+    for (const st of STAGES) data.stages[st.id] = 3;
+    for (const id of TIER_ORDER) data.clears[id] = true;
+    data.highestTier = 'shen';
+    data.beasts = [...BEAST_ORDER];
+    data.counters = [...COUNTER_ORDER];
+    data.dex = allFusions().map((e) => fusionId(e.leaves));
+  }
+  cleanEquip(data);
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch {
+      /* Browser storage may be unavailable under file://. Keep playing in memory. */
+    }
+  }
+  if (!saved || TEST_UNLOCK) save();
+  return { key: KEY, data, save, gift: !saved && !TEST_UNLOCK ? data.juice : 0 };
 })();
+const balanceText = () => TEST_UNLOCK ? '∞' : String(store.data.juice);
+$('test-badge').hidden = !TEST_UNLOCK;
 
 /* ------------------------------------------------------------- layout */
 
@@ -6946,6 +9057,7 @@ const sound = new Sound();
 sound.setMuted(!!store.data.muted);
 const dex = new Set(store.data.dex);
 const known = new Set(store.data.counters);
+const beastBook = new Set(store.data.beasts);
 let hintTimer = 0;
 let hudCache = {};
 
@@ -6961,7 +9073,7 @@ function spawnText(cls, html, x, y, life = 1000, style = '') {
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clampX = (x, m) => Math.min(W - m, Math.max(m, x));
-const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
+const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五'];
 
 function toast(text, ms = 1600) {
   el.toast.textContent = text;
@@ -7020,14 +9132,14 @@ const ui = {
     store.save();
     showHint(HINTS[key], key === 'first' ? 6000 : 3400);
   },
-  penCount(n, x, y) {
-    if (!n) {
+  penCount(n, x, y, beast) {
+    if (!n && !beast) {
       el.penCount.hidden = true;
       return;
     }
     el.penCount.hidden = false;
-    el.penCount.textContent = `×${n}`;
-    el.penCount.style.cssText = pct(clampX(x, 10), Math.max(22, y));
+    el.penCount.textContent = `×${n}${beast ? ' · ' + BEASTS[beast].name : ''}`;
+    el.penCount.style.cssText = pct(clampX(x, beast ? 23 : 10), Math.max(22, y));
   },
   prick(x, y, lost, kind) {
     if (kind === 'soft') banner('扎到了', '这一笔作废 · 楷书不扣分、不断连斩', 'soft', { life: 1300 });
@@ -7044,7 +9156,17 @@ const ui = {
     } else spawnText('pop heal', '回心 +1♥', clampX(x, 16), Math.max(40, y), 1100);
   },
   collapse(t) {
-    banner('心碎收摊', `三颗心都碎了 · 撑到第 ${Math.floor(t)} 秒`, 'red', { life: 1700 });
+    banner('心碎收摊', `撑到第 ${Math.floor(t)} 秒`, 'red', { life: 1700 });
+  },
+  beast(kind, fresh, spendCharm) {
+    if (spendCharm) {
+      const id = 'charm-' + kind;
+      store.data.owned[id] = Math.max(0, ownedCount(store.data, id) - 1);
+      if (!store.data.owned[id]) store.data.equip.charms = store.data.equip.charms.filter((x) => x !== id);
+    }
+    store.data.beasts = [...beastBook];
+    store.save();
+    banner(BEASTS[kind].title, fresh ? `神兽谱 +1 · ${beastBook.size}/4` : BEASTS[kind].answers, 'beast-banner', { life: 1500, y: 0.23 });
   },
   learned(key) {
     const c = COUNTERS[key];
@@ -7070,7 +9192,7 @@ const ui = {
     if (el.hint.innerHTML === HINTS.first || stageTipShowing) {
       clearTimeout(hintTimer);
       stageTipShowing = false;
-      setTimeout(() => (el.hint.hidden = true), 600);
+      hintTimer = setTimeout(() => (el.hint.hidden = true), 600);
     }
   },
   buzz(pattern) {
@@ -7103,14 +9225,30 @@ const ui = {
     });
     set('timebar', Math.round(g.timeLeft * 4), () => (el.timebar.style.transform = `scaleX(${(g.timeLeft / g.timeTotal).toFixed(3)})`));
     const ink = Math.round(g.ink);
-    set('ink', `${ink}${g.finale}${g.inkMax}`, () => {
+    set('ink', `${ink}/${g.freeInk}/${g.inkMax}`, () => {
       el.inkFill.style.transform = `scaleX(${(g.ink / g.inkMax).toFixed(3)})`;
-      el.inkNum.textContent = g.finale ? '∞' : ink;
-      el.inkbar.className = `inkbar${g.finale ? ' infinite' : ink < g.inkMax * 0.2 ? ' low' : ''}`;
+      el.inkNum.textContent = g.freeInk ? '∞' : ink;
+      el.inkbar.className = `inkbar${g.freeInk ? ' infinite' : ink < g.inkMax * 0.2 ? ' low' : ''}`;
     });
     set('hearts', `${g.hearts}/${g.maxHearts}`, () => {
       el.hearts.hidden = !g.maxHearts;
       el.hearts.innerHTML = heartsHtml(g.hearts, g.maxHearts);
+    });
+    const locked = !!(g.armed || g.stroke || g.endAt != null || g.stageState?.used || g.stageState?.result);
+    const qi = Math.floor(g.qi);
+    set('eye', `${qi}/${g.armed}/${locked}`, () => {
+      el.rites.hidden = g.mode === 'stage' && !g.stage.beast && !TEST_UNLOCK;
+      el.eye.disabled = locked || g.qi < QI_MAX;
+      el.eye.classList.toggle('ready', !el.eye.disabled || !!g.armed);
+      el.eye.style.setProperty('--charge', `${g.armed ? 100 : 100 * g.qi / QI_MAX}%`);
+      el.qi.textContent = g.armed ? '待落笔' : `${qi}/${QI_MAX}`;
+    });
+    set('charms', `${g.charms.join()}/${[...g.usedCharms].join()}/${locked}`, () => {
+      el.charms.innerHTML = g.charms.map((kind) => {
+        const used = g.usedCharms.has(kind);
+        const name = ITEM_BY_ID['charm-' + kind].name;
+        return `<button type="button" class="charm ${kind}" data-kind="${kind}" data-testid="charm-${kind}" ${used || locked ? 'disabled' : ''}>${used ? '已用' : name}</button>`;
+      }).join('');
     });
   },
   ended(result) {
@@ -7118,7 +9256,7 @@ const ui = {
   }
 };
 
-const game = new Game({ canvas: el.canvas, sound, ui, dex, known });
+const game = new Game({ canvas: el.canvas, sound, ui, dex, known, beastBook, freeSummons: TEST_UNLOCK });
 
 // warm the engine up once, so the first real cast doesn't pay for the JIT
 try {
@@ -7212,11 +9350,11 @@ function starsTotal() {
   return STAGES.reduce((s, st) => s + (store.data.stages[st.id] ?? 0), 0);
 }
 const cleared = (id) => (store.data.stages[id] ?? 0) > 0;
-const unlocked = (id) => id === 1 || cleared(id - 1);
+const unlocked = (id) => TEST_UNLOCK || id === 1 || id === 13 || cleared(id) || cleared(id - 1);
 const nextStage = () => STAGES.find((s) => !cleared(s.id)) ?? STAGES[STAGES.length - 1];
 
 function selectTier(id) {
-  if (!TIERS[id]) return;
+  if (!TIER_ORDER.includes(id)) return;
   tierId = id;
   store.data.tier = id;
   store.save();
@@ -7230,18 +9368,26 @@ function refreshTitle() {
   for (const b of el.tiers.querySelectorAll('.tier')) {
     const on = b.dataset.tier === tierId;
     b.classList.toggle('on', on);
+    b.classList.toggle('cleared', !!store.data.clears[b.dataset.tier]);
+    const book = TIERS[b.dataset.tier];
+    b.setAttribute('aria-label', `${book.glyph} · ${book.name} · ${book.tag}${store.data.clears[book.id] ? ' · 已通关' : ''}`);
     b.setAttribute('aria-checked', on ? 'true' : 'false');
     const score = store.data.best[bestKey(seedInfo, b.dataset.tier)];
     b.querySelector('em').textContent = score ? `最佳 ${score}` : '';
   }
-  el.tierBlurb.textContent = `${t.glyph} · ${t.name}：${t.blurb}`;
+  el.tierBlurb.textContent = `${t.blurb} · 汁 ×${t.juice}`;
+  $('title-juice').textContent = `${balanceText()} 汁`;
   const stars = starsTotal();
   const done = STAGES.filter((s) => cleared(s.id)).length;
-  el.stagesProgress.textContent = done >= STAGES.length ? `全破 ★${stars}/36` : `第${CN[nextStage().id]}阵 · ★${stars}/36`;
+  el.stagesProgress.textContent = `${done >= STAGES.length ? '全破' : '第' + CN[nextStage().id] + '阵'} · ★${stars}/45`;
   const fus = FUSIONS.filter((e) => dex.has(fusionId(e.leaves))).length;
   el.dex.innerHTML =
     `<b>炼成图鉴 ${fus}/${FUSION_COUNT}</b>${FUSIONS.map((e) => (dex.has(fusionId(e.leaves)) ? `<i class="on" style="--c1:${e.colors[0]};--c2:${e.colors[1]}">${esc(e.name)}</i>` : '<i>？？</i>')).join('')}` +
-    `<b>对症图谱 ${COUNTER_ORDER.filter((k) => known.has(k)).length}/${COUNTER_ORDER.length}</b>${COUNTER_ORDER.map((k) => (known.has(k) ? `<i class="cn on">${COUNTERS[k].label}</i>` : `<i class="cn">？？</i>`)).join('')}`;
+    `<b>对症图谱 ${COUNTER_ORDER.filter((k) => known.has(k)).length}/${COUNTER_ORDER.length}</b>${COUNTER_ORDER.map((k) => (known.has(k) ? `<i class="cn on">${COUNTERS[k].label}</i>` : `<i class="cn">？？</i>`)).join('')}` +
+    `<b>神兽谱 ${beastBook.size}/4</b>${BEAST_ORDER.map((kind) => {
+      const b = BEASTS[kind];
+      return beastBook.has(kind) ? `<i class="beast-entry"><img src="${portrait(kind)}" alt="">${b.name}</i>` : `<i>${b.hidden ? '？？' : b.name}</i>`;
+    }).join('')}`;
   $('btn-sound').textContent = store.data.muted ? '🔇 声音关' : '🔊 声音开';
 }
 
@@ -7278,13 +9424,67 @@ function renderMoves() {
   $('counter-list').innerHTML = rows.join('');
 }
 
+const portraits = new Map();
+function portrait(kind) {
+  const theme = BEAST_THEME[store.data.equip.beast];
+  const key = theme + kind;
+  if (!portraits.has(key)) portraits.set(key, beastIcon(kind, theme).toDataURL());
+  return portraits.get(key);
+}
+
+let shelfId = 'charm';
+function renderShop() {
+  const t = TIERS[tierId], data = store.data;
+  $('juice').textContent = balanceText();
+  $('shop-loadout').textContent = TEST_UNLOCK ? `${t.glyph}书 · 三种符可反复用` : `${t.glyph}书 · 可带 ${t.loadout.gear} 宝 ${t.loadout.charms} 符`;
+  $('shop-tabs').innerHTML = SHELVES.map((s) => `<button type="button" data-shelf="${s.id}" data-testid="shop-tab-${s.id}" aria-pressed="${s.id === shelfId}">${s.name}</button>`).join('');
+  $('shelf-note').textContent = TEST_UNLOCK && shelfId === 'charm' ? '符已随身携带，局内点符再落笔即可召兽' : SHELVES.find((s) => s.id === shelfId).blurb;
+  $('wares').innerHTML = ITEMS.filter((it) => it.cat === shelfId).map((it) => {
+    const n = ownedCount(data, it.id), on = isEquipped(data, it.id), charm = it.cat === 'charm';
+    const stock = charm ? `存 ${TEST_UNLOCK ? '∞' : n} 张` : it.slot ? SKIN_SLOTS[it.slot] : '文房宝';
+    const icon = charm ? `<img src="${portrait(it.beast)}" alt="">` : it.glyph;
+    return `<article class="ware${on ? ' equipped' : ''}"><i class="ware-icon">${icon}</i><div class="ware-info">
+      <h3>${it.name} <small>${stock}</small></h3><p>${it.desc}</p>${it.cost && !(TEST_UNLOCK && charm) ? `<p class="cost">${it.cost}</p>` : ''}
+      <div class="ware-actions"><button type="button" data-buy="${it.id}" data-testid="buy-${it.id}" ${n && !charm ? 'disabled' : ''}>${n && !charm ? '已拥有' : it.price + ' 汁兑换'}</button>
+      <button type="button" data-equip="${it.id}" data-testid="equip-${it.id}" aria-pressed="${on}" ${!n || (on && it.slot) ? 'disabled' : ''}>${on ? it.slot ? '已装备' : '已装备 · 卸下' : '装备'}</button></div>
+      </div></article>`;
+  }).join('');
+}
+
+function changeItem(action, id) {
+  if (!Object.hasOwn(ITEM_BY_ID, id)) return { ok: false, reason: '没有这件货' };
+  const res = action === 'buy' ? buy(store.data, id) : equip(store.data, id);
+  if (res.ok) {
+    if (TEST_UNLOCK) store.data.juice = TEST_BALANCE;
+    store.save();
+    if (action === 'buy') sound.juiceDrop();
+    else sound.stamp();
+    const item = ITEM_BY_ID[id];
+    toast(`${item.name} · ${action === 'buy' ? '已兑换' : res.on ? '已装备' : '已卸下'}`);
+    if (!el.shop.hidden) renderShop();
+    refreshTitle();
+  } else toast(res.reason);
+  return res;
+}
+
+function roundLoadout(stage = false) {
+  const loadout = loadoutFor(store.data, TIERS[tierId]);
+  if (stage) loadout.charms = [];
+  if (TEST_UNLOCK) loadout.charms = BEAST_ORDER.filter((id) => ITEM_BY_ID['charm-' + id]);
+  return loadout;
+}
+
 /* -------------------------------------------------------------- flow */
 
 let stageTipShowing = false;
 let current = { mode: 'daily' };
 
 function hideAll() {
-  el.title.hidden = el.result.hidden = el.pause.hidden = el.modal.hidden = el.stages.hidden = el.panel.hidden = el.moves.hidden = true;
+  el.title.hidden = el.result.hidden = el.pause.hidden = el.modal.hidden = el.stages.hidden = el.panel.hidden = el.moves.hidden = el.shop.hidden = true;
+  el.hint.hidden = el.penCount.hidden = true;
+  clearTimeout(hintTimer);
+  pointer = null;
+  stageTipShowing = false;
 }
 
 function startRound() {
@@ -7296,7 +9496,8 @@ function startRound() {
   hudCache = {};
   current = { mode: 'daily' };
   const t = TIERS[tierId];
-  game.start(seedInfo, tierId);
+  const loadout = roundLoadout();
+  game.start(seedInfo, tierId, loadout);
   game.coach = (store.data.plays ?? 0) < 2;
   el.label.hidden = true;
   el.tierChip.textContent = t.glyph;
@@ -7306,7 +9507,11 @@ function startRound() {
   sound.stopMusic();
   sound.startMusic(t.bpm, t.id);
   sound.chime('start');
-  banner('开切！', `${t.glyph}·${t.name} · ${seedInfo.random ? seedInfo.label : `今日果阵 ${seedInfo.label}`}${t.hearts ? ` · ${t.hearts}♥` : ''}`, '', { life: 1250, y: 0.3 });
+  banner('开切！', `${t.glyph}·${t.name} · ${seedInfo.random ? seedInfo.label : `今日果阵 ${seedInfo.label}`}${game.maxHearts ? ` · ${game.maxHearts}♥` : ''}`, '', { life: 1250, y: 0.3 });
+  if (loadout.dropped.gear || (!TEST_UNLOCK && loadout.dropped.charms)) {
+    toast([`${t.glyph}书限带`, loadout.dropped.gear && '宝留在果铺', !TEST_UNLOCK && loadout.dropped.charms && `${loadout.dropped.charms} 张符留在锦囊`].filter(Boolean).join(' · '), 2300);
+  }
+  ui.hud(game);
   store.data.plays++;
   store.save();
 }
@@ -7321,7 +9526,8 @@ function startStage(id) {
   el.fx.replaceChildren();
   hudCache = {};
   current = { mode: 'stage', id };
-  game.startStage(st);
+  game.startStage(st, roundLoadout(true));
+  game.coach = false;
   game.ghost = null;
   el.label.hidden = false;
   el.label.textContent = `第${CN[id]}阵 · ${st.name}`;
@@ -7334,11 +9540,17 @@ function startStage(id) {
   banner(`第${CN[id]}阵 · ${st.name}`, `考：${st.teach} · 只有一笔`, 'stage', { life: 1500, y: 0.24 });
   showHint(`<b>${esc(st.teach)}</b>：${esc(st.tip)}`, 9000);
   stageTipShowing = true;
+  ui.hud(game);
 }
 
 function showStagePanel(res) {
   const st = res.stage;
   const prev = store.data.stages[st.id] ?? 0;
+  const earned = res.clear ? Math.max(0, res.stars - prev) * STAR_BOUNTY : 0;
+  if (earned) {
+    if (!TEST_UNLOCK) store.data.juice += earned;
+    sound.juiceDrop();
+  }
   if (res.clear) {
     store.data.stages[st.id] = Math.max(prev, res.stars);
     store.data.stageFails[st.id] = 0;
@@ -7356,7 +9568,8 @@ function showStagePanel(res) {
   const nextUp = res.clear && st.id < STAGES.length;
   const [a, b] = st.stars.map((x) => Math.round(x * 100));
   $('sp-note').textContent = res.clear
-    ? `墨余 ${res.inkLeft}%（★★ 要 ${a}% · ★★★ 要 ${b}%）${res.stars > prev && prev ? ' · 新纪录' : ''}`
+    ? `墨余 ${res.inkLeft}%（★★ 要 ${a}% · ★★★ 要 ${b}%） · 新星 +${earned} 汁`
+    : res.reason === 'beast' ? st.tip
     : res.reason === 'left'
       ? `还剩 ${res.left} 个没切开。${st.tip}`
       : res.reason === 'fall'
@@ -7366,7 +9579,7 @@ function showStagePanel(res) {
   $('btn-sp-next').textContent = res.clear ? '下一阵 ▶' : '重来一次';
   $('btn-sp-retry').hidden = !res.clear;
   $('btn-sp-ghost').hidden = res.clear || (store.data.stageFails[st.id] ?? 0) < 2;
-  if (res.clear && st.id === STAGES.length) $('sp-note').textContent += ' · 十二阵全破！';
+  if (res.clear && st.id === STAGES.length) $('sp-note').textContent += STAGES.every((s) => cleared(s.id)) ? ' · 十五阵全破！' : ' · 神兽三阵已破！';
 }
 
 function goHome() {
@@ -7398,6 +9611,15 @@ function openStages() {
   el.stages.hidden = false;
 }
 
+function openShop() {
+  sound.unlock();
+  sound.click();
+  hideAll();
+  renderShop();
+  el.shop.hidden = false;
+  el.shop.scrollTop = 0;
+}
+
 function pause() {
   if (game.phase !== 'play') return;
   if (game.stroke) game.penUp(false);
@@ -7409,7 +9631,7 @@ function pause() {
 function resume() {
   el.pause.hidden = true;
   game.phase = 'play';
-  const t = current.mode === 'stage' ? { bpm: 80, id: 'kai' } : TIERS[tierId];
+  const t = current.mode === 'stage' ? { bpm: 80, id: 'kai' } : game.tier;
   sound.startMusic(t.bpm, t.id);
   last = performance.now();
 }
@@ -7421,6 +9643,8 @@ function restart() {
 let lastResult = null;
 let bestLoop = null;
 function showResult(r) {
+  if (current.settled) return;
+  current.settled = true;
   lastResult = r;
   sound.stopMusic();
   el.hud.hidden = el.inkbar.hidden = el.hint.hidden = true;
@@ -7431,17 +9655,27 @@ function showResult(r) {
   store.data.top[r.tier] = Math.max(store.data.top[r.tier] ?? 0, r.score);
   store.data.dex = [...dex];
   store.data.counters = [...known];
-  store.save();
-  if (record && r.score > 0) sound.chime('record');
   const t = TIERS[r.tier];
-  $('r-head').textContent = `本局战报 · ${t.glyph}·${t.name} · ${r.seed.random ? '随机果阵' : '今日果阵'} ${r.seed.label}`;
+  const firstClear = r.collapsed == null && !store.data.clears[r.tier];
+  if (firstClear) {
+    store.data.clears[r.tier] = true;
+    store.data.highestTier = TIER_ORDER.filter((id) => store.data.clears[id]).pop();
+  }
+  r.juice = juiceFor(r, t, firstClear);
+  if (!TEST_UNLOCK) store.data.juice += r.juice.total;
+  store.save();
+  if (r.juice.total) sound.juiceDrop();
+  if (firstClear) sound.stamp();
+  if (record && r.score > 0) sound.chime('record');
+  $('r-head').textContent = `v3 战报 · ${t.glyph}·${t.name} · ${r.seed.random ? '随机果阵' : '今日果阵'} ${r.seed.label}`;
   $('r-tier').textContent = t.glyph;
   $('r-tier').className = `tier-seal ${t.id}`;
   $('r-record').hidden = !(record && prev > 0);
   $('r-rank').textContent = `「${rankOf(r.score)}」`;
   const life = $('r-life');
   life.hidden = !r.maxHearts;
-  if (r.maxHearts) life.innerHTML = r.collapsed != null ? `心碎收摊 · 撑到第 ${Math.floor(r.collapsed)} 秒` : `心未碎 ${heartsHtml(r.hearts, r.maxHearts)} · 狂草通关`;
+  if (r.maxHearts) life.innerHTML = r.collapsed != null ? `心碎收摊 · 撑到第 ${Math.floor(r.collapsed)} 秒` : `心未碎 ${heartsHtml(r.hearts, r.maxHearts)} · ${t.name}通关`;
+  $('r-juice').innerHTML = `<b>榨得 +${r.juice.total} 汁</b> · 余汁 ${balanceText()}<small>${r.juice.parts.map((p) => esc(p.label) + ' +' + p.n).join(' · ')}</small>`;
   $('r-badges').innerHTML = badgesOf(r).map((b) => `<i>${esc(b)}</i>`).join('');
   const s = r.stats;
   const counters = COUNTER_ORDER.reduce((n, k) => n + (s.counters[k] ?? 0), 0);
@@ -7450,6 +9684,8 @@ function showResult(r) {
     ['漏果', s.missed], ['扎心', s.pricked], ['对症', counters]
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   const news = [];
+  const summoned = Object.entries(s.beasts).map(([id, n]) => `${BEASTS[id].name} ×${n}`);
+  if (summoned.length) news.push(`本局神兽 · ${summoned.join('、')}`);
   if (s.newFusions.length) news.push(`新炼成：${s.newFusions.join('、')}（图鉴 ${[...dex].length}/${FUSION_COUNT}）`);
   if (s.newCounters.length) news.push(`新领悟：${s.newCounters.map((k) => COUNTERS[k].name).join('、')}（对症 ${known.size}/${COUNTER_ORDER.length}）`);
   $('r-new').hidden = !news.length;
@@ -7524,6 +9760,25 @@ $('btn-random').addEventListener('click', () => {
   startRound();
 });
 $('btn-stages').addEventListener('click', openStages);
+$('btn-shop').addEventListener('click', openShop);
+$('btn-shop-back').addEventListener('click', goHome);
+$('shop-tabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('button[data-shelf]');
+  if (!tab) return;
+  shelfId = tab.dataset.shelf;
+  sound.click();
+  renderShop();
+});
+$('wares').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b?.dataset.buy) changeItem('buy', b.dataset.buy);
+  if (b?.dataset.equip) changeItem('equip', b.dataset.equip);
+});
+el.eye.addEventListener('click', () => game.arm());
+el.charms.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-kind]');
+  if (b) game.arm(b.dataset.kind);
+});
 $('btn-stages-back').addEventListener('click', goHome);
 el.chapters.addEventListener('click', (e) => {
   const b = e.target.closest('.stage-tile');
@@ -7591,8 +9846,14 @@ $('btn-workshop').addEventListener('click', async () => {
 $('modal-close').addEventListener('click', () => (el.modal.hidden = true));
 document.addEventListener('visibilitychange', () => document.hidden && pause());
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && game.phase === 'play' && !game.stageState?.result) {
+    e.preventDefault();
+    if (!e.repeat) game.arm();
+    return;
+  }
   if (e.key === 'Escape' || e.key === 'p') {
     if (!el.moves.hidden) el.moves.hidden = true;
+    else if (!el.shop.hidden) goHome();
     else if (game.phase === 'play') pause();
     else if (game.phase === 'paused') resume();
   }
@@ -7640,12 +9901,13 @@ function loop(now) {
   }
 }
 refreshTitle();
+if (store.gift) toast(`开张红包 +${WELCOME} 汁${store.gift > WELCOME ? ' · 旧谱回馈 +' + (store.gift - WELCOME) : ''}`, 2300);
 requestAnimationFrame(loop);
 
 /* -------------------------------------------------------------- debug */
 
 window.yibiFruit = {
-  version: 2,
+  version: 3,
   get ready() {
     return frames > 2;
   },
@@ -7671,6 +9933,22 @@ window.yibiFruit = {
     startRound();
   },
   selectTier,
+  get tier() { return tierId; },
+  juice: () => store.data.juice,
+  grant(n) {
+    if (Number.isSafeInteger(n) && n > 0 && !TEST_UNLOCK) {
+      store.data.juice = Math.min(Number.MAX_SAFE_INTEGER, store.data.juice + n);
+      store.save();
+      refreshTitle();
+      if (!el.shop.hidden) renderShop();
+    }
+    return store.data.juice;
+  },
+  shop: { buy: (id) => changeItem('buy', id), equip: (id) => changeItem('equip', id) },
+  fillQi() { game.qi = QI_MAX; if (game.phase === 'play') ui.hud(game); return game.qi; },
+  arm: (kind = 'auto') => game.arm(kind, true),
+  summon: (kind) => game.summon(kind),
+  beasts: () => [...beastBook],
   startStage,
   openStages,
   goHome,
@@ -7687,9 +9965,9 @@ window.yibiFruit = {
   clearFruit() {
     game.fruits = [];
   },
-  result: () => lastResult && { score: lastResult.score, tier: lastResult.tier, hearts: lastResult.hearts, collapsed: lastResult.collapsed, stats: lastResult.stats, best: lastResult.best && { name: lastResult.best.name, chain: lastResult.best.chain } },
+  result: () => lastResult && { score: lastResult.score, tier: lastResult.tier, hearts: lastResult.hearts, collapsed: lastResult.collapsed, stats: lastResult.stats, juice: lastResult.juice, best: lastResult.best && { name: lastResult.best.name, chain: lastResult.best.chain } },
   stageResult: () => game.stageState?.result ?? null,
-  progress: () => ({ stages: { ...store.data.stages }, counters: [...known], dex: [...dex], tier: tierId }),
+  progress: () => ({ stages: { ...store.data.stages }, counters: [...known], dex: [...dex], tier: tierId, beasts: [...beastBook], clears: { ...store.data.clears }, highestTier: store.data.highestTier }),
   workshopCode: () => lastResult && workshopCode(lastResult),
   shareText: () => lastResult && shareText(lastResult),
   cardDataUrl: () => lastResult && makeCard(lastResult).toDataURL('image/png')
